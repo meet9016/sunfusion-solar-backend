@@ -1,0 +1,213 @@
+const mongoose = require("mongoose");
+
+const { Schema } = mongoose;
+
+const LeadSchema = new Schema(
+  {
+    fullName: {
+      type: String,
+    },
+
+    contact: {
+      type: String,
+    },
+
+    email: {
+      type: String,
+      lowercase: true,
+    },
+
+    kwRequirement: {
+      type: String,
+    },
+
+    discomName: {
+      type: String,
+    },
+
+    leadrefrance: {
+      type: String,
+    },
+
+    address: {
+      type: String,
+    },
+
+    city: {
+      type: String,
+    },
+
+    locationLink: {
+      type: String,
+    },
+
+    leadStatus: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "leadStatus",
+    },
+
+    assignedTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    leadLabel: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "leadLabel",
+    },
+    projecttype: {
+      type: String,
+    },
+    note: {
+      type: String,
+      trim: true,
+    },
+    lostReason: {
+      type: String,
+    },
+    lostDate: {
+      type: Date,
+    },
+    wonDate: {
+      type: Date,
+    },
+    followUps: [
+      {
+        date: { type: Date },
+        time: { type: String },
+        note: { type: String, trim: true },
+        staff: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+    attachments: [
+      {
+        originalName: String,
+        filename: String,
+        path: String,
+      },
+    ],
+    activities: [
+      {
+        message: { type: String },
+        by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        date: { type: Date, default: Date.now },
+      }
+    ],
+    quotation: {
+      date: Date,
+      solarModule: String,
+      inverter: String,
+      options: [String],
+      rows: [
+        {
+          title: String,
+          values: [String]
+        }
+      ]
+    },
+    quotations: [
+      {
+        date: Date,
+        solarModule: String,
+        inverter: String,
+        options: [String],
+        rows: [
+          {
+            title: String,
+            values: [String]
+          }
+        ]
+      }
+    ],
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    isVisitDone: {
+      type: Boolean,
+      default: false
+    },
+    isVisitCompleted: {
+      type: Boolean,
+      default: false
+    },
+    visitDate: {
+      type: Date,
+      default: null
+    },
+    visitNote: {
+      type: String,
+      trim: true
+    },
+    nextFollowupDate: {
+      type: Date,
+      default: null,
+    },
+    nextFollowupTime: {
+      type: String,
+      default: null,
+    },
+    lastFollowUp: {
+      type: Date,
+    },
+    metaLeadId: {
+      type: String,
+      unique: true,
+      sparse: true
+    },
+    metaRawData: {
+      type: Object
+    },
+    paymentAmount: {
+      type: Number,
+      default: 0,
+    },
+    payments: [
+      {
+        amount: { type: Number, required: true },
+        date: { type: Date, required: true },
+        mode: { type: String, required: true, enum: ['Cash', 'GPay', 'Bank Transfer'] },
+        proof: {
+          originalName: String,
+          filename: String,
+          path: String,
+        },
+        createdAt: { type: Date, default: Date.now }
+      }
+    ],
+    assignedStock: [
+      {
+        product: { type: mongoose.Schema.Types.ObjectId, ref: 'product' },
+        category: { type: mongoose.Schema.Types.ObjectId, ref: 'category' },
+        quantity: { type: Number },
+        date: { type: Date, default: Date.now }
+      }
+    ]
+  },
+  {
+    timestamps: true,
+  },
+);
+
+// Create indexes for performance
+LeadSchema.index({ leadStatus: 1, createdAt: -1 });
+LeadSchema.index({ assignedTo: 1, createdAt: -1 });
+LeadSchema.index({ createdBy: 1, createdAt: -1 });
+LeadSchema.index({ isActive: 1, createdAt: -1 });
+LeadSchema.index({ nextFollowupDate: 1, nextFollowupTime: 1 });
+
+// Text index for search fields
+LeadSchema.index({ 
+  fullName: 'text', 
+  email: 'text', 
+  contact: 'text', 
+  kwRequirement: 'text', 
+  discomName: 'text' 
+});
+
+const LEAD = mongoose.model("Lead", LeadSchema);
+module.exports = LEAD;
