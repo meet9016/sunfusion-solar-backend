@@ -128,7 +128,7 @@ exports.updateTransaction = async (req, res) => {
     if (unit) {
       oldTransaction.unit = unit;
     }
-    
+
     if (oldTransaction.type === "IN" && unit) {
       product.unit = unit;
     }
@@ -148,14 +148,14 @@ exports.updateTransaction = async (req, res) => {
 exports.deleteTransaction = async (req, res) => {
   try {
     const { id } = req.params;
-    
+
     const transaction = await STOCK_TRANSACTION.findById(id);
     if (!transaction) {
       return res.status(404).json({ message: "Transaction not found" });
     }
 
     const product = await PRODUCT.findById(transaction.productId);
-    
+
     if (product) {
       if (transaction.type === "IN") {
         product.currentStock -= transaction.quantity;
@@ -240,7 +240,7 @@ exports.exportStockTransactions = async (req, res) => {
     // ── ROW 1: Title ──
     sheet.mergeCells(1, 1, 1, TOTAL_COLS);
     const titleCell = sheet.getCell("A1");
-    titleCell.value = "SMS Solar - " + reportTitle;
+    titleCell.value = "Sun Fusion Solar - " + reportTitle;
     titleCell.font = { bold: true, size: 16, color: { argb: WHITE }, name: "Calibri" };
     titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: THEME } };
     titleCell.alignment = { vertical: "middle", horizontal: "center" };

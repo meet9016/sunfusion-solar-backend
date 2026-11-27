@@ -108,7 +108,7 @@ exports.exportLiveStockReport = async (req, res) => {
       .sort({ "categoryId.name": 1, name: 1 });
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "SMS Solar CRM";
+    workbook.creator = "Sun Fusion Solar CRM";
     workbook.created = new Date();
 
     const sheet = workbook.addWorksheet("Live Stock Sheet", {
@@ -139,7 +139,7 @@ exports.exportLiveStockReport = async (req, res) => {
     // ── ROW 1: Master Company Title Banner ──
     sheet.mergeCells(1, 1, 1, TOTAL_COLS);
     const titleCell = sheet.getCell("A1");
-    titleCell.value = "SMS SOLAR — LIVE STOCK SHEET";
+    titleCell.value = "Sun Fusion SOLAR — LIVE STOCK SHEET";
     titleCell.font = { bold: true, size: 15, color: { argb: WHITE }, name: "Segoe UI" };
     titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: THEME_MAIN } };
     titleCell.alignment = { vertical: "middle", horizontal: "center" };
