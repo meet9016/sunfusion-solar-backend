@@ -2720,6 +2720,48 @@ exports.getVisitLeads = async (req, res) => {
   }
 };
 
+exports.getQuotationLeads = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const query = {
+      isActive: { $ne: false },
+      "quotations.0": { $exists: true }
+    };
+
+    if (req.leadScope === "own" && req.user && req.user._id) {
+      query.$or = [
+        { assignedTo: req.user._id },
+        { createdBy: req.user._id }
+      ];
+    }
+
+    const totalCount = await LEAD.countDocuments(query);
+    const leads = await LEAD.find(query)
+      .populate("assignedTo", "fullName")
+      .populate("leadStatus", "name color")
+      .sort({ updatedAt: -1, createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    return res.status(200).json({
+      status: "Success",
+      data: leads,
+      pagination: {
+        totalRecords: totalCount,
+        totalPages: Math.ceil(totalCount / limit) || 1,
+        currentPage: Number(page),
+        limit
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({ status: "Fail", message: error.message });
+  }
+};
+
 const PRODUCT = require("../model/product");
 const STOCK_TRANSACTION = require("../model/stockTransaction");
 

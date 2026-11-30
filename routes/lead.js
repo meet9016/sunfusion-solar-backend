@@ -47,6 +47,7 @@ router.get("/count-summary/my", authMiddleware, getMyLeadSummary);
 router.get("/dashboard-stats", authMiddleware, leadReadScope(), getDashboardStats);
 router.get("/visit-stats", authMiddleware, leadReadScope(), require("../controller/lead").getVisitStats);
 router.get("/visit-leads", authMiddleware, leadReadScope(), require("../controller/lead").getVisitLeads);
+router.get("/quotation-leads", authMiddleware, leadReadScope(), require("../controller/lead").getQuotationLeads);
 router.get("/", authMiddleware, leadReadScope(), fetchAllLeads);
 router.get("/kanban", authMiddleware, leadReadScope(), fetchLeadsForKanban);
 router.get("/kanban-status", authMiddleware, leadReadScope(), fetchKanbanLeadsByStatus);
