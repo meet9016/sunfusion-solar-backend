@@ -2467,12 +2467,19 @@ exports.getDashboardStats = async (req, res) => {
     if (conditions.length > 0) {
       allTimeQuery.$and = conditions;
     }
-    const totalLeads = await LEAD.countDocuments(allTimeQuery);
+    const allTimeTotalLeads = await LEAD.countDocuments(allTimeQuery);
+    const hasFilter = !!(from || to || date || status || staff || source);
+    const totalLeads = hasFilter ? leads.length : allTimeTotalLeads;
 
+    let totalKw = 0;
     let newLeads = 0;
+    let newKw = 0;
     let wonLeads = 0;
+    let wonKw = 0;
     let lostLeads = 0;
+    let lostKw = 0;
     let openLeads = 0;
+    let openKw = 0;
     let followups = 0;
     let totalRevenue = 0;
 
@@ -2485,26 +2492,41 @@ exports.getDashboardStats = async (req, res) => {
     const now = new Date();
 
     for (const lead of leads) {
+      const kw = parseFloat(lead.kwRequirement || 0) || 0;
+      totalKw += kw;
+
       const statusName = lead.leadStatus?.name?.toLowerCase() || "";
       const statusId = lead.leadStatus?._id?.toString();
 
       if (statusId && lead.leadStatus?.name) {
         if (!statusWiseMap[statusId]) {
-          statusWiseMap[statusId] = { statusId: statusId, statusName: lead.leadStatus.name, count: 0 };
+          statusWiseMap[statusId] = { 
+            statusId: statusId, 
+            statusName: lead.leadStatus.name, 
+            count: 0,
+            totalKw: 0 
+          };
         }
         statusWiseMap[statusId].count++;
+        statusWiseMap[statusId].totalKw = Math.round((statusWiseMap[statusId].totalKw + kw) * 100) / 100;
       }
 
-      let isWon = statusName === "won" || statusName === "sales won";
+      let isWon = statusName.includes("won");
+      let isLost = statusName.includes("lost");
+      let isNew = statusName.includes("new");
 
       if (isWon) {
         wonLeads++;
-      } else if (statusName === "lost") {
+        wonKw += kw;
+      } else if (isLost) {
         lostLeads++;
-      } else if (statusName === "new" || statusName === "new lead") {
+        lostKw += kw;
+      } else if (isNew) {
         newLeads++;
+        newKw += kw;
       } else {
         openLeads++;
+        openKw += kw;
       }
 
       if (lead.isVisitDone === true) {
@@ -2513,7 +2535,18 @@ exports.getDashboardStats = async (req, res) => {
         visitsPending++;
       }
 
-      totalRevenue += lead.paymentAmount || 0;
+      let leadAmount = lead.paymentAmount || 0;
+      if (!leadAmount && lead.quotations && Array.isArray(lead.quotations) && lead.quotations.length > 0) {
+        const lastQuote = lead.quotations[lead.quotations.length - 1];
+        if (lastQuote && lastQuote.rows) {
+          const payableRow = lastQuote.rows.find(r => r.title && r.title.trim().toUpperCase() === 'CUSTOMER PAYABLE AMOUNT');
+          if (payableRow && payableRow.values && payableRow.values.length > 0) {
+            const val = parseFloat(payableRow.values[0]);
+            if (!isNaN(val)) leadAmount = val;
+          }
+        }
+      }
+      totalRevenue += leadAmount;
 
       if (lead.followUps && Array.isArray(lead.followUps)) {
         for (const fu of lead.followUps) {
@@ -2525,12 +2558,13 @@ exports.getDashboardStats = async (req, res) => {
 
       const assignName = lead.assignedTo ? (lead.assignedTo.fullName || "Unassigned") : "Unassigned";
       if (!salesWinRate[assignName]) {
-        salesWinRate[assignName] = { name: assignName, won: 0, lost: 0, inProgress: 0, total: 0 };
+        salesWinRate[assignName] = { name: assignName, won: 0, lost: 0, inProgress: 0, total: 0, totalKw: 0 };
       }
       salesWinRate[assignName].total += 1;
+      salesWinRate[assignName].totalKw = Math.round((salesWinRate[assignName].totalKw + kw) * 100) / 100;
       if (isWon) {
         salesWinRate[assignName].won += 1;
-      } else if (statusName === "lost") {
+      } else if (isLost) {
         salesWinRate[assignName].lost += 1;
       } else {
         salesWinRate[assignName].inProgress += 1;
@@ -2544,10 +2578,16 @@ exports.getDashboardStats = async (req, res) => {
       data: {
         counts: {
           total: totalLeads,
+          allTimeTotal: allTimeTotalLeads,
+          totalKw: Math.round(totalKw * 100) / 100,
           new: newLeads,
+          newKw: Math.round(newKw * 100) / 100,
           won: wonLeads,
+          wonKw: Math.round(wonKw * 100) / 100,
           lost: lostLeads,
+          lostKw: Math.round(lostKw * 100) / 100,
           open: openLeads,
+          openKw: Math.round(openKw * 100) / 100,
           followups: followups,
           revenue: totalRevenue
         },

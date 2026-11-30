@@ -31,7 +31,7 @@ exports.getKwGrowth = async (req, res) => {
 
     for (const lead of growthData) {
       const statusName = lead.leadStatus?.name?.toLowerCase() || "";
-      let isWon = statusName === "won" || statusName === "sales won";
+      let isWon = statusName.includes("won");
       if (isWon && lead.createdAt) {
         const d = new Date(lead.createdAt);
         const monthLabel = months[d.getMonth()];
