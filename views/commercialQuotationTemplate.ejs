@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunfusion | Solar Proposal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    html,
+    body {
+      width: 595.28pt;
+      background: #ffffff;
+      color: #1e1b2e;
+      font-family: 'Noto Sans', 'Segoe UI', Arial, Helvetica, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 595.28pt;
+      height: 841.89pt;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* ================= PAGE 1: EXECUTIVE COVER ================= */
+    .c1-top-band {
+      width: 100%;
+      height: 98pt;
+      background: linear-gradient(135deg, #21094a 0%, #3d1680 60%, #5623a6 100%);
+      padding: 18pt 32pt;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .c1-logo-card {
+      background: #ffffff;
+      border-radius: 10pt;
+      padding: 7pt 14pt;
+      box-shadow: 0 4pt 14pt rgba(0, 0, 0, 0.18);
+      border-bottom: 2.5pt solid #f5b82e;
+      z-index: 2;
+    }
+
+    .c1-logo {
+      width: 175pt;
+      height: 50pt;
+      object-fit: contain;
+      display: block;
+    }
+
+    .c1-top-right {
+      text-align: right;
+      color: #ffffff;
+      z-index: 2;
+    }
+
+    .c1-qno-pill {
+      display: inline-block;
+      background: rgba(245, 184, 46, 0.16);
+      border: 1pt solid rgba(245, 184, 46, 0.55);
+      color: #f5b82e;
+      font-size: 9.8pt;
+      font-weight: 700;
+      padding: 3.5pt 11pt;
+      border-radius: 16pt;
+      margin-bottom: 6pt;
+    }
+
+    .c1-top-meta {
+      font-size: 10pt;
+      line-height: 1.45;
+      color: #efeaf9;
+    }
+
+    .c1-top-meta b {
+      color: #f5b82e;
+    }
+
+    .c1-gold-rule {
+      width: 100%;
+      height: 4pt;
+      background: linear-gradient(90deg, #f5b82e 0%, #ffd56b 50%, #e2a829 100%);
+    }
+
+    .c1-hero-title-wrap {
+      padding: 22pt 34pt 16pt 34pt;
+      background: #ffffff;
+    }
+
+    .c1-eyebrow {
+      display: inline-block;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4b1d8f;
+      background: #f3ecfc;
+      border: 0.8pt solid #d4c4ef;
+      padding: 4pt 12pt;
+      border-radius: 16pt;
+      margin-bottom: 10pt;
+    }
+
+    .c1-headline-row {
+      border-left: 4.5pt solid #f5b82e;
+      padding-left: 14pt;
+    }
+
+    .c1-title-kw {
+      font-size: 30pt;
+      font-weight: 400;
+      color: #231f2e;
+      line-height: 1.15;
+    }
+
+    .c1-title-main {
+      font-size: 33pt;
+      font-weight: 700;
+      color: #2e1065;
+      line-height: 1.15;
+      margin-bottom: 5pt;
+    }
+
+    .c1-subtitle {
+      font-size: 10.8pt;
+      color: #5b546b;
+      font-weight: 500;
+    }
+
+    .c1-media-card-wrap {
+      padding: 0 34pt;
+    }
+
+    .c1-media-card {
+      width: 100%;
+      height: 248pt;
+      border-radius: 12pt;
+      overflow: hidden;
+      position: relative;
+      border: 1.5pt solid #d8ccf0;
+    }
+
+    .c1-solar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .c1-media-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(22, 7, 48, 0) 0%, rgba(22, 7, 48, 0.88) 45%, rgba(22, 7, 48, 0.96) 100%);
+      padding: 24pt 14pt 12pt 14pt;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8pt;
+    }
+
+    .c1-stat-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 0.8pt solid rgba(255, 255, 255, 0.24);
+      border-top: 2pt solid #f5b82e;
+      border-radius: 8pt;
+      padding: 7pt 6pt;
+      text-align: center;
+    }
+
+    .c1-stat-val {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #f5b82e;
+      margin-bottom: 1.5pt;
+    }
+
+    .c1-stat-lbl {
+      font-size: 8.4pt;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .c1-party-grid {
+      padding: 18pt 34pt 14pt 34pt;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14pt;
+    }
+
+    .c1-party-card {
+      background: #f7f4fd;
+      border: 1pt solid #dcd1f0;
+      border-left: 4pt solid #4b1d8f;
+      border-radius: 9pt;
+      padding: 13pt 15pt;
+    }
+
+    .c1-party-card.gold-card {
+      background: #fffaf0;
+      border-color: #eed89c;
+      border-left-color: #f5b82e;
+    }
+
+    .c1-party-kicker {
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e2a829;
+      margin-bottom: 4pt;
+    }
+
+    .c1-party-card:not(.gold-card) .c1-party-kicker {
+      color: #4b1d8f;
+    }
+
+    .c1-party-name {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1e1b2e;
+      margin-bottom: 4pt;
+    }
+
+    .c1-party-name.purple {
+      color: #2e1065;
+    }
+
+    .c1-party-line {
+      font-size: 10.2pt;
+      color: #3d3650;
+      line-height: 1.42;
+    }
+
+    .c1-bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 36pt;
+      background: linear-gradient(90deg, #21094a 0%, #4b1d8f 100%);
+      border-top: 2.5pt solid #f5b82e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 34pt;
+      color: #ffffff;
+      font-size: 10pt;
+    }
+
+    .c1-bottom-bar span.tagline {
+      font-style: italic;
+      color: #f5b82e;
+      font-weight: 600;
+    }
+
+    /* ================= PAGES 2-7 SHARED CHROME ================= */
+    .inner-top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4.5pt;
+      background: linear-gradient(90deg, #2e1065 0%, #4b1d8f 65%, #f5b82e 100%);
+    }
+
+    .inner-page {
+      padding: 16pt 28pt 46pt 28pt;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inner-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8pt;
+    }
+
+    .inner-logo {
+      width: 142pt;
+      height: 40pt;
+      object-fit: contain;
+    }
+
+    .inner-qno-pill {
+      font-size: 8.8pt;
+      color: #4b1d8f;
+      background: #f5f1fc;
+      border: 0.75pt solid #d9cef0;
+      border-radius: 14pt;
+      padding: 4pt 11pt;
+      font-weight: 600;
+    }
+
+    .inner-banner {
+      width: 100%;
+      height: 48pt;
+      background: linear-gradient(120deg, #240b52 0%, #4b1d8f 72%, #6028b5 100%);
+      border-bottom: 3pt solid #f5b82e;
+      border-radius: 9pt;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18pt;
+      margin-bottom: 13pt;
+      flex-shrink: 0;
+    }
+
+    .inner-banner-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inner-banner-kicker {
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f5b82e;
+      margin-bottom: 1pt;
+    }
+
+    .inner-banner-title {
+      font-size: 19pt;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .inner-banner-title span {
+      color: #f5b82e;
+    }
+
+    .inner-banner-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 0.8pt solid rgba(245, 184, 46, 0.5);
+      color: #f5b82e;
+      font-size: 8.5pt;
+      font-weight: 700;
+      padding: 4pt 11pt;
+      border-radius: 14pt;
+    }
+
+    .inner-footer {
+      position: absolute;
+      bottom: 14pt;
+      left: 28pt;
+      right: 28pt;
+      border-top: 1.5pt solid #e2a829;
+      padding-top: 6pt;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #5b546b;
+    }
+
+    .footer-page-pill {
+      background: #2e1065;
+      color: #f5b82e;
+      font-weight: 700;
+      font-size: 8pt;
+      padding: 2pt 9pt;
+      border-radius: 10pt;
+    }
+
+    .sec-bar-heading {
+      display: flex;
+      align-items: center;
+      gap: 8pt;
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #2e1065;
+      margin-bottom: 7pt;
+    }
+
+    .sec-bar-heading::before {
+      content: "";
+      width: 4pt;
+      height: 14pt;
+      background: #f5b82e;
+      border-radius: 2pt;
+      display: inline-block;
+    }
+
+    /* ================= SHARED ROUNDED CARD TABLE ================= */
+    .card-table-wrap {
+      border: 1pt solid #d8cef0;
+      border-radius: 9pt;
+      overflow: hidden;
+      margin-bottom: 13pt;
+    }
+
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .kv-table td {
+      border-bottom: 0.75pt solid #e5ddf4;
+      padding: 6.8pt 12pt;
+      font-size: 10.2pt;
+      vertical-align: middle;
+    }
+
+    .kv-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .kv-table tr:nth-child(odd) td {
+      background: #f8f5fe;
+    }
+
+    .kv-table tr:nth-child(even) td {
+      background: #ffffff;
+    }
+
+    .kv-table td.k-col {
+      width: 36%;
+      font-weight: 700;
+      color: #2e1065;
+      border-right: 0.75pt solid #e5ddf4;
+    }
+
+    .kv-table td.v-col {
+      width: 64%;
+      color: #231f2e;
+      font-weight: 500;
+    }
+
+    /* ================= PAGE 2: PROJECT SUMMARY ================= */
+    .p2-intro-card {
+      background: #f8f5fe;
+      border: 0.8pt solid #dfd5f3;
+      border-left: 4pt solid #4b1d8f;
+      border-radius: 0 8pt 8pt 0;
+      padding: 9pt 13pt;
+      font-size: 10.2pt;
+      line-height: 1.45;
+      color: #2b2638;
+      margin-bottom: 12pt;
+    }
+
+    .p2-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8pt;
+      margin-bottom: 14pt;
+    }
+
+    .p2-kpi-card {
+      background: linear-gradient(155deg, #280d58 0%, #4b1d8f 100%);
+      border-top: 3pt solid #f5b82e;
+      border-radius: 9pt;
+      padding: 11pt 8pt;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .p2-kpi-val {
+      font-size: 14.5pt;
+      font-weight: 700;
+      color: #f5b82e;
+      margin-bottom: 3pt;
+    }
+
+    .p2-kpi-lbl {
+      font-size: 9.2pt;
+      color: #efeaf9;
+      font-weight: 500;
+    }
+
+    /* ================= PAGE 3: OUR BEST OFFER ================= */
+    .p3-quote-lead {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #2e1065;
+      margin-bottom: 7pt;
+    }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .price-table th {
+      background: #2e1065;
+      color: #ffffff;
+      font-size: 10.2pt;
+      font-weight: 700;
+      padding: 8pt 12pt;
+      text-align: left;
+    }
+
+    .price-table th:last-child {
+      text-align: right;
+      width: 28%;
+      color: #f5b82e;
+    }
+
+    .price-table td {
+      border-bottom: 0.75pt solid #e5ddf4;
+      padding: 6.8pt 12pt;
+      font-size: 10pt;
+      color: #1e1b2e;
+    }
+
+    .price-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .price-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .price-table tr:nth-child(odd) td {
+      background: #f8f5fe;
+    }
+
+    .price-table tr.cream-row td {
+      background: #fdf4dc !important;
+      font-weight: 700;
+      font-size: 10.3pt;
+      color: #2e1065;
+    }
+
+    .price-table tr.net-row td {
+      background: #2e1065 !important;
+      color: #f5b82e !important;
+      font-weight: 700;
+      font-size: 11pt;
+    }
+
+    .price-table tr.net-row td:last-child {
+      color: #ffffff !important;
+      font-size: 11.5pt;
+    }
+
+    .p3-small-note {
+      font-size: 8.8pt;
+      font-style: italic;
+      color: #5b546b;
+      margin: -6pt 0 12pt 0;
+    }
+
+    .p3-sched-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8pt;
+      margin-bottom: 13pt;
+    }
+
+    .p3-sched-card {
+      background: #f8f5fe;
+      border: 1pt solid #d8cef0;
+      border-top: 3pt solid #4b1d8f;
+      border-radius: 9pt;
+      padding: 10pt 11pt;
+      text-align: center;
+    }
+
+    .p3-sched-pct {
+      display: inline-block;
+      background: #2e1065;
+      color: #f5b82e;
+      font-size: 12pt;
+      font-weight: 700;
+      padding: 3pt 12pt;
+      border-radius: 14pt;
+      margin-bottom: 6pt;
+    }
+
+    .p3-sched-text {
+      font-size: 9.4pt;
+      color: #231f2e;
+      line-height: 1.32;
+      font-weight: 600;
+    }
+
+    .bank-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f8f5fe;
+      border: 1pt solid #d8cef0;
+      border-radius: 9pt;
+      overflow: hidden;
+    }
+
+    .bank-item {
+      padding: 7.5pt 12pt;
+      border-bottom: 0.75pt solid #e5ddf4;
+      border-right: 0.75pt solid #e5ddf4;
+    }
+
+    .bank-item:nth-child(2n) {
+      border-right: none;
+    }
+
+    .bank-item:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .bank-lbl {
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4b1d8f;
+      margin-bottom: 1.5pt;
+    }
+
+    .bank-val {
+      font-size: 10.2pt;
+      font-weight: 700;
+      color: #1e1b2e;
+    }
+
+    /* ================= PAGE 4: BILL OF MATERIALS ================= */
+    .bom-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .bom-table th {
+      background: #2e1065;
+      color: #ffffff;
+      font-size: 9.6pt;
+      font-weight: 700;
+      padding: 9pt 8pt;
+      text-align: left;
+      border-right: 0.6pt solid rgba(255, 255, 255, 0.16);
+    }
+
+    .bom-table th:last-child {
+      border-right: none;
+      color: #f5b82e;
+    }
+
+    .bom-table td {
+      border-bottom: 0.75pt solid #e5ddf4;
+      border-right: 0.75pt solid #e5ddf4;
+      padding: 8pt 8pt;
+      font-size: 9.6pt;
+      line-height: 1.3;
+      vertical-align: middle;
+      color: #1e1b2e;
+    }
+
+    .bom-table td:last-child {
+      border-right: none;
+    }
+
+    .bom-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bom-table tr:nth-child(odd) td {
+      background: #f8f5fe;
+    }
+
+    .bom-table tr:nth-child(even) td {
+      background: #ffffff;
+    }
+
+    .bom-sr-badge {
+      width: 20pt;
+      height: 20pt;
+      border-radius: 50%;
+      background: #ede6fa;
+      color: #2e1065;
+      font-size: 9.2pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .bom-desc-title {
+      font-weight: 700;
+      color: #2e1065;
+      font-size: 9.8pt;
+    }
+
+    .bom-desc-sub {
+      font-weight: 600;
+      font-size: 8.6pt;
+      color: #4f485e;
+      margin-top: 2pt;
+    }
+
+    .bom-brand-text {
+      font-weight: 700;
+      color: #2e1065;
+    }
+
+    /* ================= PAGE 5: PROJECT TIMELINE & SCOPE ================= */
+    .timeline-wrapper {
+      position: relative;
+      margin-bottom: 16pt;
+    }
+
+    .timeline-line {
+      position: absolute;
+      top: 13pt;
+      left: 12%;
+      right: 12%;
+      height: 2.5pt;
+      background: #f5b82e;
+      z-index: 0;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8pt;
+      position: relative;
+      z-index: 1;
+    }
+
+    .timeline-step-card {
+      background: #fff9eb;
+      border: 1pt solid #eed99f;
+      border-radius: 9pt;
+      padding: 8pt 8pt 12pt 8pt;
+      text-align: center;
+    }
+
+    .tl-circle {
+      width: 24pt;
+      height: 24pt;
+      border-radius: 50%;
+      background: #2e1065;
+      border: 2pt solid #f5b82e;
+      color: #f5b82e;
+      font-size: 10pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 7pt auto;
+    }
+
+    .tl-step-lbl {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #9a6c0a;
+      letter-spacing: 0.08em;
+      margin-bottom: 2pt;
+    }
+
+    .tl-days {
+      font-size: 14.5pt;
+      font-weight: 700;
+      color: #2e1065;
+      margin-bottom: 4pt;
+    }
+
+    .tl-desc {
+      font-size: 9.2pt;
+      line-height: 1.32;
+      color: #2b2638;
+    }
+
+    .scope-card {
+      border: 1pt solid #d8cef0;
+      border-radius: 9pt;
+      overflow: hidden;
+      margin-bottom: 13pt;
+    }
+
+    .scope-card-header {
+      background: #2e1065;
+      color: #ffffff;
+      font-size: 11pt;
+      font-weight: 700;
+      padding: 8pt 14pt;
+      border-bottom: 2.5pt solid #f5b82e;
+    }
+
+    .scope-card-list {
+      list-style: none;
+    }
+
+    .scope-card-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10pt;
+      padding: 7.5pt 14pt;
+      font-size: 9.8pt;
+      line-height: 1.36;
+      color: #1e1b2e;
+      border-bottom: 0.75pt solid #e5ddf4;
+    }
+
+    .scope-card-list li:last-child {
+      border-bottom: none;
+    }
+
+    .scope-card-list li:nth-child(odd) {
+      background: #f8f5fe;
+    }
+
+    .scope-card-list li:nth-child(even) {
+      background: #ffffff;
+    }
+
+    .scope-tick-badge {
+      width: 16pt;
+      height: 16pt;
+      border-radius: 50%;
+      background: #fdf2d1;
+      border: 0.8pt solid #e2a829;
+      color: #b67e07;
+      font-size: 9.5pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1pt;
+    }
+
+    /* ================= PAGE 6: WARRANTY & TERMS ================= */
+    .warranty-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8pt;
+      margin-bottom: 16pt;
+    }
+
+    .warranty-card {
+      background: #f8f5fe;
+      border: 1pt solid #d8cef0;
+      border-top: 3pt solid #4b1d8f;
+      border-radius: 9pt;
+      padding: 11pt 9pt;
+      text-align: center;
+    }
+
+    .w-card-yr {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #2e1065;
+      margin-bottom: 3pt;
+    }
+
+    .w-card-sub {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #b67e07;
+      margin-bottom: 5pt;
+    }
+
+    .w-card-lbl {
+      font-size: 9.4pt;
+      font-weight: 700;
+      color: #3d3650;
+      line-height: 1.25;
+    }
+
+    .terms-card {
+      background: #faf8fe;
+      border: 1pt solid #d8cef0;
+      border-radius: 9pt;
+      padding: 12pt 14pt;
+      margin-bottom: 16pt;
+    }
+
+    .terms-list {
+      list-style: none;
+    }
+
+    .terms-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9pt;
+      margin-bottom: 8pt;
+      font-size: 9.8pt;
+      line-height: 1.42;
+      color: #1e1b2e;
+    }
+
+    .terms-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .terms-num-badge {
+      width: 17pt;
+      height: 17pt;
+      border-radius: 50%;
+      background: #2e1065;
+      color: #f5b82e;
+      font-size: 8.8pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1pt;
+    }
+
+    .accept-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10pt;
+    }
+
+    .accept-box {
+      background: #f8f5fe;
+      border: 1pt solid #d8cef0;
+      border-top: 3pt solid #f5b82e;
+      border-radius: 9pt;
+      padding: 12pt 16pt 14pt 16pt;
+    }
+
+    .accept-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #2e1065;
+      margin-bottom: 8pt;
+    }
+
+    .accept-line {
+      font-size: 10pt;
+      color: #2b2638;
+      line-height: 1.85;
+    }
+
+    /* ================= PAGE 7: CONTACT US ================= */
+    .p7-contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11pt;
+      margin-top: 6pt;
+      margin-bottom: 18pt;
+    }
+
+    .p7-contact-card {
+      background: #f8f5fe;
+      border: 1pt solid #d8cef0;
+      border-radius: 10pt;
+      padding: 13pt 14pt;
+      display: flex;
+      align-items: center;
+      gap: 12pt;
+    }
+
+    .p7-icon-badge {
+      width: 34pt;
+      height: 34pt;
+      border-radius: 9pt;
+      background: #2e1065;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .p7-icon {
+      width: 18pt;
+      height: 18pt;
+      color: #f5b82e;
+    }
+
+    .p7-c-lbl {
+      font-size: 8.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4b1d8f;
+      margin-bottom: 2pt;
+    }
+
+    .p7-c-val {
+      font-size: 10.6pt;
+      font-weight: 700;
+      color: #1e1b2e;
+      line-height: 1.3;
+    }
+
+    .p7-cta-box {
+      width: 100%;
+      background: linear-gradient(120deg, #240b52 0%, #4b1d8f 100%);
+      border-top: 3pt solid #f5b82e;
+      border-radius: 10pt;
+      padding: 20pt 22pt;
+      text-align: center;
+      margin-bottom: 24pt;
+    }
+
+    .p7-cta-title {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6pt;
+    }
+
+    .p7-cta-sub {
+      font-size: 10.8pt;
+      color: #efeaf9;
+    }
+
+    .p7-cta-phone-pill {
+      display: inline-block;
+      margin-top: 10pt;
+      background: #f5b82e;
+      color: #2e1065;
+      font-size: 11.5pt;
+      font-weight: 700;
+      padding: 6pt 18pt;
+      border-radius: 20pt;
+    }
+
+    .p7-brand-card {
+      background: #faf8fe;
+      border: 1pt solid #dfd5f3;
+      border-radius: 12pt;
+      padding: 22pt 20pt;
+      text-align: center;
+    }
+
+    .p7-logo-big {
+      width: 280pt;
+      height: 80pt;
+      object-fit: contain;
+      margin: 0 auto 12pt auto;
+      display: block;
+    }
+
+    .p7-tagline {
+      font-size: 12.5pt;
+      font-style: italic;
+      font-weight: 700;
+      color: #2e1065;
+      margin-bottom: 6pt;
+    }
+
+    .p7-thanks {
+      font-size: 10.5pt;
+      color: #5b546b;
+    }
+  </style>
+</head>
+
+<body>
+  <% const c = vm.commercial || {}; %>
+
+  <!-- ==================== PAGE 1: COVER ==================== -->
+  <section class="page">
+    <div class="c1-top-band">
+      <div class="c1-logo-card">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="c1-logo" />
+      </div>
+      <div class="c1-top-right">
+        <div class="c1-qno-pill">Quotation No.: <%= c.quotationNo %></div>
+        <div class="c1-top-meta">Date: <%= vm.quotationDateStr %></div>
+        <div class="c1-top-meta">Prepared By: <b><%= c.preparedBy %></b></div>
+      </div>
+    </div>
+    <div class="c1-gold-rule"></div>
+
+    <div class="c1-hero-title-wrap">
+      <div class="c1-eyebrow">Techno-Commercial Solar Proposal</div>
+      <div class="c1-headline-row">
+        <div class="c1-title-kw"><%= c.sizeKwLabel %> On-Grid</div>
+        <div class="c1-title-main">Solar Power Proposal</div>
+        <div class="c1-subtitle">Grid-Tied Rooftop Solar Power Plant &nbsp;|&nbsp; Turnkey EPC Solution</div>
+      </div>
+    </div>
+
+    <div class="c1-media-card-wrap">
+      <div class="c1-media-card">
+        <img src="<%= c.bannerImgSrc || vm.houseSrc %>" alt="Commercial Solar Power Plant" class="c1-solar-img" />
+        <div class="c1-media-overlay">
+          <div class="c1-stat-pill">
+            <div class="c1-stat-val"><%= c.sizeKwLabel %></div>
+            <div class="c1-stat-lbl">System Capacity</div>
+          </div>
+          <div class="c1-stat-pill">
+            <div class="c1-stat-val"><%= c.totalPanels > 0 ? c.totalPanels + ' × ' + c.wattVal + 'Wp' : c.wattVal + ' Wp' %></div>
+            <div class="c1-stat-lbl">PV Modules</div>
+          </div>
+          <div class="c1-stat-pill">
+            <div class="c1-stat-val"><%= c.inverterKwLabel %></div>
+            <div class="c1-stat-lbl">Grid-Tied Inverter</div>
+          </div>
+          <div class="c1-stat-pill">
+            <div class="c1-stat-val"><%= c.paybackSummary %></div>
+            <div class="c1-stat-lbl">Expected Payback</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c1-party-grid">
+      <div class="c1-party-card">
+        <div class="c1-party-kicker">Prepared For</div>
+        <div class="c1-party-name"><%= vm.customerName || 'Customer' %></div>
+        <div class="c1-party-line"><%= c.siteAddress %></div>
+        <% if (c.contactDisplay && c.contactDisplay !== 'NA') { %>
+          <div class="c1-party-line">+91 <%= String(c.contactDisplay).replace(/^(\+?91\s*)/, '') %></div>
+        <% } %>
+      </div>
+      <div class="c1-party-card gold-card">
+        <div class="c1-party-kicker">Prepared By</div>
+        <div class="c1-party-name purple">SUNFUSION</div>
+        <div class="c1-party-line">Surat · Vyara · Bharuch · Ankleshwar</div>
+        <div class="c1-party-line">+91 8200802153 &nbsp;|&nbsp; +91 6353950719</div>
+      </div>
+    </div>
+
+    <div class="c1-bottom-bar">
+      <span class="tagline">Green Energy. Greater Tomorrow.</span>
+      <span>www.sunnfusion.in &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: PROJECT SUMMARY ==================== -->
+  <section class="page inner-page">
+    <div class="inner-top-accent"></div>
+    <div class="inner-top-meta">
+      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
+    </div>
+    <div class="inner-banner">
+      <div class="inner-banner-left">
+        <div class="inner-banner-kicker">01 · Proposal Overview</div>
+        <div class="inner-banner-title">Project <span>Summary</span></div>
+      </div>
+      <div class="inner-banner-badge"><%= c.sizeKwLabel %> Plant</div>
+    </div>
+
+    <div class="p2-intro-card">
+      Thank you for considering Sunfusion for your solar requirement. This proposal covers the engineering design, supply, installation, commissioning, and net-metering support for a grid-tied rooftop solar power plant at your premises.
+    </div>
+
+    <div class="p2-kpis">
+      <div class="p2-kpi-card">
+        <div class="p2-kpi-val"><%= c.sizeKwLabel %></div>
+        <div class="p2-kpi-lbl">System Size</div>
+      </div>
+      <div class="p2-kpi-card">
+        <div class="p2-kpi-val"><%= c.totalPanels > 0 ? c.totalPanels + ' Nos' : '-' %></div>
+        <div class="p2-kpi-lbl"><%= c.wattVal %>Wp Modules</div>
+      </div>
+      <div class="p2-kpi-card">
+        <div class="p2-kpi-val"><%= c.inverterKwShort %></div>
+        <div class="p2-kpi-lbl"><%= c.inverterPhaseLabel %></div>
+      </div>
+      <div class="p2-kpi-card">
+        <div class="p2-kpi-val"><%= c.paybackSummary %></div>
+        <div class="p2-kpi-lbl">Payback Period</div>
+      </div>
+    </div>
+
+    <div class="sec-bar-heading">Customer &amp; Site Details</div>
+    <div class="card-table-wrap">
+      <table class="kv-table">
+        <tbody>
+          <tr>
+            <td class="k-col">Customer Name</td>
+            <td class="v-col"><%= vm.customerName || '-' %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Site Address</td>
+            <td class="v-col"><%= c.siteAddress %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Contact Person / Mobile</td>
+            <td class="v-col"><%= c.contactDisplay %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Electricity Provider</td>
+            <td class="v-col"><%= c.electricityProvider %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Consumer No. / Sanctioned Load</td>
+            <td class="v-col">NA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-bar-heading">Proposed System</div>
+    <div class="card-table-wrap" style="margin-bottom:0;">
+      <table class="kv-table">
+        <tbody>
+          <tr>
+            <td class="k-col">System Capacity</td>
+            <td class="v-col"><b><%= c.sizeKwLabel %></b></td>
+          </tr>
+          <tr>
+            <td class="k-col">System Type</td>
+            <td class="v-col">On-Grid (Grid-Tied) Rooftop Solar</td>
+          </tr>
+          <tr>
+            <td class="k-col">Module Technology</td>
+            <td class="v-col"><%= c.moduleTech %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Inverter</td>
+            <td class="v-col"><%= c.inverterName %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Mounting Structure</td>
+            <td class="v-col"><%= c.structureDesc %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Shadow-Free Area Required</td>
+            <td class="v-col"><%= vm.panelAreaDisplay || '[Confirm after site survey]' %></td>
+          </tr>
+          <tr>
+            <td class="k-col">Estimated Yearly Generation</td>
+            <td class="v-col"><b><%= c.yearlyGenUnits %> Units</b></td>
+          </tr>
+          <tr>
+            <td class="k-col">Estimated Annual Savings</td>
+            <td class="v-col"><b><%= c.annualSavingsDisplay %></b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="inner-footer">
+      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+      <span class="footer-page-pill">Page 2 of 7</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: OUR BEST OFFER ==================== -->
+  <section class="page inner-page">
+    <div class="inner-top-accent"></div>
+    <div class="inner-top-meta">
+      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
+    </div>
+    <div class="inner-banner">
+      <div class="inner-banner-left">
+        <div class="inner-banner-kicker">02 · Commercial Investment</div>
+        <div class="inner-banner-title">Our Best <span>Offer</span></div>
+      </div>
+      <div class="inner-banner-badge">INR Quote</div>
+    </div>
+
+    <div class="p3-quote-lead">Price Quote &amp; Payment Schedule for <%= c.sizeKwLabel %> Grid-Tied Rooftop Solar System:</div>
+
+    <div class="card-table-wrap">
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Amount (INR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Per KW Rate (Rooftop Solar Power Plant)</td>
+            <td><%= c.perKwRateDisplay %></td>
+          </tr>
+          <tr>
+            <td>Rooftop ON-Grid Solar Power Plant System (<%= c.sizeKwLabel %>)</td>
+            <td><%= c.systemCostDisplay %></td>
+          </tr>
+          <tr>
+            <td>Additional Structure Cost</td>
+            <td>NA</td>
+          </tr>
+          <tr>
+            <td>Net-Metering Cost</td>
+            <td><%= c.meterDisplay %></td>
+          </tr>
+          <tr>
+            <td>GEDA Application Amount</td>
+            <td><%= c.gedaDisplay %></td>
+          </tr>
+          <tr class="cream-row">
+            <td>Grand Total Cost Of The Project</td>
+            <td><%= c.grandTotalDisplay %></td>
+          </tr>
+          <tr>
+            <td>Less: Subsidy</td>
+            <td><%= c.subsidyDisplay %></td>
+          </tr>
+          <tr class="net-row">
+            <td>Net Effective Cost to Customer</td>
+            <td>₹ <%= c.netEffectiveCostDisplay %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="p3-small-note">* All amounts are in Indian Rupees. Net-metering charges are payable at actuals as per the electricity provider.</div>
+
+    <div class="sec-bar-heading">Payment Schedule</div>
+    <div class="p3-sched-cards">
+      <div class="p3-sched-card">
+        <div class="p3-sched-pct">30%</div>
+        <div class="p3-sched-text">At the time of order confirmation</div>
+      </div>
+      <div class="p3-sched-card">
+        <div class="p3-sched-pct">60%</div>
+        <div class="p3-sched-text">After Material Delivery at Site</div>
+      </div>
+      <div class="p3-sched-card">
+        <div class="p3-sched-pct">10%</div>
+        <div class="p3-sched-text">Before Net Meter Installation</div>
+      </div>
+    </div>
+
+    <div class="sec-bar-heading">Payment &amp; Bank Details</div>
+    <div class="bank-grid">
+      <div class="bank-item">
+        <div class="bank-lbl">Bank Name</div>
+        <div class="bank-val">Bank Of Baroda</div>
+      </div>
+      <div class="bank-item">
+        <div class="bank-lbl">Account Name</div>
+        <div class="bank-val">SUNFUSION</div>
+      </div>
+      <div class="bank-item">
+        <div class="bank-lbl">Account Number</div>
+        <div class="bank-val">31530100009306</div>
+      </div>
+      <div class="bank-item">
+        <div class="bank-lbl">IFSC Code (5th char is Zero)</div>
+        <div class="bank-val">BARB0HONEYP</div>
+      </div>
+      <div class="bank-item">
+        <div class="bank-lbl">Branch</div>
+        <div class="bank-val">Honey Park Road, Gujarat</div>
+      </div>
+      <div class="bank-item">
+        <div class="bank-lbl">GST No.</div>
+        <div class="bank-val">24FRUPR2266F1ZA</div>
+      </div>
+    </div>
+
+    <div class="inner-footer">
+      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+      <span class="footer-page-pill">Page 3 of 7</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: BILL OF MATERIALS ==================== -->
+  <section class="page inner-page">
+    <div class="inner-top-accent"></div>
+    <div class="inner-top-meta">
+      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
+    </div>
+    <div class="inner-banner">
+      <div class="inner-banner-left">
+        <div class="inner-banner-kicker">03 · Technical Component Schedule</div>
+        <div class="inner-banner-title">Bill of <span>Materials</span></div>
+      </div>
+      <div class="inner-banner-badge">Tier-1 Make</div>
+    </div>
+
+    <div class="card-table-wrap" style="margin-bottom:0;">
+      <table class="bom-table">
+        <colgroup>
+          <col style="width:7%;" />
+          <col style="width:27%;" />
+          <col style="width:13%;" />
+          <col style="width:33%;" />
+          <col style="width:20%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th style="text-align:center;">SR</th>
+            <th>DESCRIPTION</th>
+            <th>QUANTITY</th>
+            <th>SPECIFICATION</th>
+            <th>BRAND</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% (c.bomRows || []).forEach(function(row) { %>
+            <tr>
+              <td><div class="bom-sr-badge"><%= row.sr %></div></td>
+              <td>
+                <div class="bom-desc-title"><%= row.desc %></div>
+                <% if (row.subDesc) { %>
+                  <div class="bom-desc-sub"><%- row.subDesc %></div>
+                <% } %>
+              </td>
+              <td><b><%- row.qty %></b></td>
+              <td><%- row.spec %></td>
+              <td><span class="bom-brand-text"><%= row.brand %></span></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="inner-footer">
+      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+      <span class="footer-page-pill">Page 4 of 7</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 5: PROJECT TIMELINE & SCOPE ==================== -->
+  <section class="page inner-page">
+    <div class="inner-top-accent"></div>
+    <div class="inner-top-meta">
+      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
+    </div>
+    <div class="inner-banner">
+      <div class="inner-banner-left">
+        <div class="inner-banner-kicker">04 · Execution Plan</div>
+        <div class="inner-banner-title">Project <span>Timeline</span></div>
+      </div>
+      <div class="inner-banner-badge">40 Days Turnkey</div>
+    </div>
+
+    <div class="timeline-wrapper">
+      <div class="timeline-line"></div>
+      <div class="timeline-grid">
+        <div class="timeline-step-card">
+          <div class="tl-circle">1</div>
+          <div class="tl-step-lbl">STEP 1</div>
+          <div class="tl-days">7 Days</div>
+          <div class="tl-desc">Registration &amp; Approval in National Solar Portal</div>
+        </div>
+        <div class="timeline-step-card">
+          <div class="tl-circle">2</div>
+          <div class="tl-step-lbl">STEP 2</div>
+          <div class="tl-days">20 Days</div>
+          <div class="tl-desc">Material Scheduling at Site &amp; Payment Collection</div>
+        </div>
+        <div class="timeline-step-card">
+          <div class="tl-circle">3</div>
+          <div class="tl-step-lbl">STEP 3</div>
+          <div class="tl-days">30 Days</div>
+          <div class="tl-desc">System Installation &amp; Structure Fabrication</div>
+        </div>
+        <div class="timeline-step-card">
+          <div class="tl-circle">4</div>
+          <div class="tl-step-lbl">STEP 4</div>
+          <div class="tl-days">40 Days</div>
+          <div class="tl-desc">Net Metering &amp; Statutory Claim</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-bar-heading">Scope of Work</div>
+
+    <div class="scope-card">
+      <div class="scope-card-header">Our Scope (Sunfusion Responsibilities)</div>
+      <ul class="scope-card-list">
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Complete support for National Solar Portal registration and documentation.</span>
+        </li>
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Handling all GEB / DISCOM activities, including net metering applications, file submissions, and follow-ups.</span>
+        </li>
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Full responsibility for installation and fabrication of the solar power system including panels, inverters, wiring, and structure.</span>
+        </li>
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Managing the entire subsidy / statutory application process as per government guidelines.</span>
+        </li>
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Providing necessary documentation post-installation (commissioning report, work completion proof, etc.).</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="scope-card" style="margin-bottom:0;">
+      <div class="scope-card-header">Customer Scope (Client Responsibilities)</div>
+      <ul class="scope-card-list">
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Customers must monitor and track electricity generation from their system regularly.</span>
+        </li>
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Customers should ensure availability at the site during installation, inspection, and net meter work.</span>
+        </li>
+        <li>
+          <span class="scope-tick-badge">✓</span>
+          <span>Any pending actions from the customer's side with GEB / DISCOM are the customer's responsibility.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="inner-footer">
+      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+      <span class="footer-page-pill">Page 5 of 7</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 6: WARRANTY & TERMS ==================== -->
+  <section class="page inner-page">
+    <div class="inner-top-accent"></div>
+    <div class="inner-top-meta">
+      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
+    </div>
+    <div class="inner-banner">
+      <div class="inner-banner-left">
+        <div class="inner-banner-kicker">05 · Assurance &amp; Agreement</div>
+        <div class="inner-banner-title">Warranty &amp; <span>Terms</span></div>
+      </div>
+      <div class="inner-banner-badge">OEM Backed</div>
+    </div>
+
+    <div class="sec-bar-heading">Warranty Summary</div>
+    <div class="warranty-cards">
+      <div class="warranty-card">
+        <div class="w-card-yr">30 Years</div>
+        <div class="w-card-sub">12 Yrs Product</div>
+        <div class="w-card-lbl">PV Modules Performance</div>
+      </div>
+      <div class="warranty-card">
+        <div class="w-card-yr">10 Years</div>
+        <div class="w-card-sub">OEM Warranty</div>
+        <div class="w-card-lbl">On-Grid Inverter</div>
+      </div>
+      <div class="warranty-card">
+        <div class="w-card-yr">3 Years</div>
+        <div class="w-card-sub">Protection</div>
+        <div class="w-card-lbl">MCB (ACDB / DCDB)</div>
+      </div>
+      <div class="warranty-card">
+        <div class="w-card-yr">5 Years</div>
+        <div class="w-card-sub">Structural Care</div>
+        <div class="w-card-lbl">Mounting &amp; Workmanship</div>
+      </div>
+    </div>
+
+    <div class="sec-bar-heading">Terms &amp; Conditions</div>
+    <div class="terms-card">
+      <ul class="terms-list">
+        <li><span class="terms-num-badge">1</span><span>This quotation is valid for <b>[15] days</b> from the date of issue.</span></li>
+        <li><span class="terms-num-badge">2</span><span>Prices are in INR and include GST as shown. Any change in GST rate will apply as per law.</span></li>
+        <li><span class="terms-num-badge">3</span><span>Net-metering and DISCOM charges are payable at actuals as per the electricity provider.</span></li>
+        <li><span class="terms-num-badge">4</span><span>Subsidy, if applicable, is subject to government policy and approval. Sunfusion will assist with the application process.</span></li>
+        <li><span class="terms-num-badge">5</span><span>Timelines depend on portal / DISCOM approvals and site readiness, and may change due to factors beyond our control.</span></li>
+        <li><span class="terms-num-badge">6</span><span>Customer to provide shadow-free roof access, water, and electricity during installation.</span></li>
+        <li><span class="terms-num-badge">7</span><span>Product warranties are provided by the respective manufacturers. Warranty does not cover damage from misuse, unauthorised changes, or natural calamities.</span></li>
+      </ul>
+    </div>
+
+    <div class="sec-bar-heading">Acceptance &amp; Sign-Off</div>
+    <div class="accept-grid">
+      <div class="accept-box">
+        <div class="accept-title">For SUNFUSION</div>
+        <div class="accept-line">Signature: _____________________</div>
+        <div class="accept-line">Name: _________________________</div>
+        <div class="accept-line">Date: _________________________</div>
+      </div>
+      <div class="accept-box">
+        <div class="accept-title">Customer Acceptance</div>
+        <div class="accept-line">Signature: _____________________</div>
+        <div class="accept-line">Name: _________________________</div>
+        <div class="accept-line">Date: _________________________</div>
+      </div>
+    </div>
+
+    <div class="inner-footer">
+      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+      <span class="footer-page-pill">Page 6 of 7</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 7: CONTACT US ==================== -->
+  <section class="page inner-page">
+    <div class="inner-top-accent"></div>
+    <div class="inner-top-meta">
+      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
+    </div>
+    <div class="inner-banner">
+      <div class="inner-banner-left">
+        <div class="inner-banner-kicker">06 · Connect With Us</div>
+        <div class="inner-banner-title">For Further Queries <span>Contact Us</span></div>
+      </div>
+      <div class="inner-banner-badge">Support Desk</div>
+    </div>
+
+    <div class="p7-contact-grid">
+      <div class="p7-contact-card">
+        <div class="p7-icon-badge">
+          <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+          </svg>
+        </div>
+        <div>
+          <div class="p7-c-lbl">Service Locations</div>
+          <div class="p7-c-val">Surat / Vyara / Bharuch / Ankleshwar</div>
+        </div>
+      </div>
+
+      <div class="p7-contact-card">
+        <div class="p7-icon-badge">
+          <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="p7-c-lbl">Contact Numbers</div>
+          <div class="p7-c-val">+91 8200802153 &nbsp;|&nbsp; +91 6353950719</div>
+        </div>
+      </div>
+
+      <div class="p7-contact-card">
+        <div class="p7-icon-badge">
+          <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="p7-c-lbl">Email Us</div>
+          <div class="p7-c-val">sunfusion17@gmail.com</div>
+        </div>
+      </div>
+
+      <div class="p7-contact-card">
+        <div class="p7-icon-badge">
+          <svg class="p7-icon" viewBox="0 0 24 24" fill="none" stroke="#f5b82e" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="9.5" />
+            <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
+            <line x1="2.5" y1="12" x2="21.5" y2="12" />
+          </svg>
+        </div>
+        <div>
+          <div class="p7-c-lbl">Website</div>
+          <div class="p7-c-val">www.sunnfusion.in</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p7-cta-box">
+      <div class="p7-cta-title">Ready to switch to solar?</div>
+      <div class="p7-cta-sub">Call us today for a free site survey &amp; customized engineering assessment</div>
+      <div class="p7-cta-phone-pill">+91 8200802153</div>
+    </div>
+
+    <div class="p7-brand-card">
+      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="p7-logo-big" />
+      <div class="p7-tagline">Green Energy. Greater Tomorrow.</div>
+      <div class="p7-thanks">Thank you for choosing Sunfusion as your trusted Solar EPC partner.</div>
+    </div>
+
+    <div class="inner-footer">
+      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+      <span class="footer-page-pill">Page 7 of 7</span>
+    </div>
+  </section>
+</body>
+
+</html>
