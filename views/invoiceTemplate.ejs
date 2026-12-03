@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Tax Invoice - <%= invoice.invoiceNo %>
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm 12mm;
+    }
+
+    body {
+      font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif;
+      color: #000000;
+      font-size: 9pt;
+      line-height: 1.35;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .invoice-wrapper {
+      width: 100%;
+    }
+
+    /* Header */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .company-info {
+      max-width: 68%;
+    }
+
+    .company-name {
+      font-size: 19pt;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #000000;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .company-address {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.38;
+    }
+
+    .company-contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+      font-size: 8.5pt;
+      font-weight: 500;
+      color: #111111;
+    }
+
+    .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .contact-icon {
+      width: 11px;
+      height: 11px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .logo-wrap {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .company-logo {
+      max-width: 175px;
+      max-height: 58px;
+      object-fit: contain;
+    }
+
+    /* Title & Meta */
+    .invoice-title {
+      text-align: center;
+      font-size: 13pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .copy-type {
+      text-align: right;
+      font-size: 8.5pt;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .invoice-no-line {
+      text-align: right;
+      font-size: 9pt;
+      margin-bottom: 3px;
+    }
+
+    .invoice-no-val {
+      font-size: 11pt;
+      font-weight: 700;
+    }
+
+    .gst-date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5pt;
+      margin-bottom: 6px;
+    }
+
+    /* Address Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .bordered-box {
+      border: 1px solid #000000;
+    }
+
+    .address-table th,
+    .address-table td {
+      width: 50%;
+      border: 1px solid #000000;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 8.5pt;
+    }
+
+    .address-table th {
+      font-weight: 700;
+      font-size: 8.5pt;
+      background: #ffffff;
+    }
+
+    .address-name {
+      font-weight: 700;
+      font-size: 9pt;
+      margin-bottom: 2px;
+    }
+
+    /* Items Table */
+    .items-section {
+      margin-top: 6px;
+    }
+
+    .items-table {
+      border: 1px solid #000000;
+    }
+
+    .items-table th {
+      border: 1px solid #000000;
+      padding: 4px 5px;
+      font-size: 8pt;
+      font-weight: 700;
+      text-align: center;
+      background: #ffffff;
+      white-space: nowrap;
+    }
+
+    .items-table td {
+      border-left: 1px solid #000000;
+      border-right: 1px solid #000000;
+      border-bottom: 1px solid #000000;
+      padding: 5px 5px;
+      font-size: 8.2pt;
+      vertical-align: top;
+    }
+
+    .items-table tbody tr {
+      page-break-inside: avoid;
+    }
+
+    .item-title {
+      font-weight: 700;
+      color: #000000;
+      word-break: break-word;
+    }
+
+    .item-desc {
+      margin-top: 2px;
+      color: #111111;
+      word-break: break-word;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .text-left {
+      text-align: left;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    /* Summary & Footer Block */
+    .summary-box {
+      margin-top: 6px;
+      border: 1px solid #000000;
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      page-break-inside: avoid;
+    }
+
+    .summary-left {
+      display: table-cell;
+      width: 60%;
+      vertical-align: top;
+      padding: 6px 8px;
+      position: relative;
+    }
+
+    .summary-left-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 195px;
+    }
+
+    .words-label {
+      font-size: 8.5pt;
+      margin-bottom: 3px;
+    }
+
+    .words-value {
+      font-size: 9pt;
+      font-weight: 700;
+    }
+
+    .computer-note {
+      font-size: 8.5pt;
+      margin-top: 20px;
+    }
+
+    .summary-right {
+      display: table-cell;
+      width: 40%;
+      vertical-align: top;
+      border-left: 1px solid #000000;
+    }
+
+    .totals-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .totals-table td {
+      padding: 4px 7px;
+      font-size: 8.5pt;
+      border-bottom: 1px solid #000000;
+    }
+
+    .totals-table td.label-col {
+      text-align: right;
+      border-right: 1px solid #000000;
+      width: 66%;
+    }
+
+    .totals-table td.val-col {
+      text-align: right;
+      width: 34%;
+      white-space: nowrap;
+    }
+
+    .totals-table tr.grand-total td {
+      font-weight: 700;
+      font-size: 9pt;
+    }
+
+    .signatory-box {
+      padding: 6px 8px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 105px;
+    }
+
+    .signatory-for {
+      font-size: 8.5pt;
+      font-weight: 600;
+    }
+
+    .stamp-wrap {
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .signatory-label {
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+
+    /* Bottom HSN/SAC Table */
+    .hsn-section {
+      margin-top: 8px;
+      width: 54%;
+      page-break-inside: avoid;
+    }
+
+    .hsn-table {
+      width: 100%;
+      border: 1px solid #000000;
+    }
+
+    .hsn-table th,
+    .hsn-table td {
+      border: 1px solid #000000;
+      padding: 3.5px 5px;
+      font-size: 8pt;
+      white-space: nowrap;
+    }
+
+    .hsn-table th {
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="invoice-wrapper">
+    <!-- Top Company Header -->
+    <div class="header-row">
+      <div class="company-info">
+        <div class="company-name">SUNFUSION</div>
+        <div class="company-address">
+          A-2 Sangam Row House, Bh CNG Pump,<br />
+          LP Sawani, Adajan,<br />
+          SURAT, Gujarat - 395009
+        </div>
+        <div class="company-contact">
+          <span class="contact-item">
+            <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+            </svg>
+            +91 8200802153
+          </span>
+          <span class="contact-item">
+            <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+            </svg>
+            sunfusion17@gmail.com
+          </span>
+          <span class="contact-item">
+            <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9.5" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
+              <line x1="2.5" y1="12" x2="21.5" y2="12" />
+            </svg>
+            https://www.sunnfusion.in
+          </span>
+        </div>
+      </div>
+
+      <div class="logo-wrap">
+        <% if (logoDataUri) { %>
+          <img src="<%= logoDataUri %>" alt="SunFusion Logo" class="company-logo" />
+          <% } %>
+      </div>
+    </div>
+
+    <!-- Title & Metadata -->
+    <div class="invoice-title">INVOICE</div>
+    <div class="copy-type">Original / Duplicate / Triplicate</div>
+    <div class="invoice-no-line">
+      Invoice No. : <span class="invoice-no-val">
+        <%= invoice.invoiceNo %>
+      </span>
+    </div>
+
+    <div class="gst-date-row">
+      <div><strong>GSTIN :</strong> 24FRUPR2266F1ZA</div>
+      <div><strong>Date :</strong>
+        <%= formattedDate %>
+      </div>
+    </div>
+
+    <!-- Billing & Shipping Address -->
+    <table class="address-table">
+      <thead>
+        <tr>
+          <th>Billing Address</th>
+          <th>Shipping Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="white-space: pre-line;">
+            <%= invoice.billingAddress %>
+          </td>
+          <td style="white-space: pre-line;">
+            <%= invoice.shippingAddress %>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Line Items Table -->
+    <div class="items-section">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 4%;">No.</th>
+            <th style="width: 24%; text-align: left;">Item &amp; Description</th>
+            <th style="width: 12%; text-align: left;">Item Code</th>
+            <th style="width: 8%;">HSN / SAC</th>
+            <th style="width: 6%;">Qty</th>
+            <th style="width: 5%;">Unit</th>
+            <th style="width: 9%;">Rate (&#8377;)</th>
+            <th style="width: 10%;">Taxable (&#8377;)</th>
+            <th style="width: 5.5%;">CGST</th>
+            <th style="width: 5.5%;">SGST</th>
+            <th style="width: 11%;">Amount (&#8377;)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% invoice.items.forEach(function(item, idx) { %>
+            <tr>
+              <td class="text-center">
+                <%= idx + 1 %>
+              </td>
+              <td class="text-left">
+                <div class="item-title">
+                  <%= item.itemName %>
+                </div>
+              </td>
+              <td class="text-left">
+                <%= item.itemCode %>
+              </td>
+              <td class="text-center nowrap">
+                <%= item.hsnSac %>
+              </td>
+              <td class="text-right nowrap">
+                <%= fmtQty(item.qty) %>
+              </td>
+              <td class="text-center nowrap">
+                <%= item.unit %>
+              </td>
+              <td class="text-right nowrap">
+                <%= fmt(item.rate) %>
+              </td>
+              <td class="text-right nowrap">
+                <%= fmt(item.taxable) %>
+              </td>
+              <td class="text-right nowrap">
+                <%= fmt(item.cgstPercent) %>%
+              </td>
+              <td class="text-right nowrap">
+                <%= fmt(item.sgstPercent) %>%
+              </td>
+              <td class="text-right nowrap">
+                <%= fmt(item.amount) %>
+              </td>
+            </tr>
+            <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Summary & Authorised Signatory -->
+    <div class="summary-box">
+      <div class="summary-left">
+        <div class="summary-left-inner">
+          <div>
+            <div class="words-label">Total Invoice Amount in Words :</div>
+            <div class="words-value">
+              <%= invoice.amountInWords %>
+            </div>
+          </div>
+          <div class="computer-note">
+            This is a computer-generated invoice. E. &amp; O. E.
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-right">
+        <table class="totals-table">
+          <tr>
+            <td class="label-col">Total Amount before Tax (&#8377;)</td>
+            <td class="val-col">
+              <%= fmt(invoice.totalBeforeTax) %>
+            </td>
+          </tr>
+          <tr>
+            <td class="label-col">Add CGST (&#8377;)</td>
+            <td class="val-col">
+              <%= fmt(invoice.totalCgst) %>
+            </td>
+          </tr>
+          <tr>
+            <td class="label-col">Add SGST (&#8377;)</td>
+            <td class="val-col">
+              <%= fmt(invoice.totalSgst) %>
+            </td>
+          </tr>
+          <tr>
+            <td class="label-col">Round Off (&#8377;)</td>
+            <td class="val-col">
+              <%= fmt(invoice.roundOff) %>
+            </td>
+          </tr>
+          <tr class="grand-total">
+            <td class="label-col">Grand Total (&#8377;)</td>
+            <td class="val-col">
+              <%= fmt(invoice.grandTotal) %>
+            </td>
+          </tr>
+        </table>
+
+        <div class="signatory-box">
+          <div class="signatory-for">For, SUNFUSION</div>
+          <div class="stamp-wrap">
+            <svg width="72" height="72" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="#1e1b4b" stroke-width="3" />
+              <circle cx="60" cy="60" r="34" fill="none" stroke="#1e1b4b" stroke-width="2" />
+              <defs>
+                <path id="topArc" d="M 16,74 A 44,44 0 1,1 104,74" />
+              </defs>
+              <text fill="#1e1b4b" font-size="9.5" font-weight="700" letter-spacing="1.4"
+                font-family="Arial, sans-serif">
+                <textPath href="#topArc" startOffset="50%" text-anchor="middle">SUNFUSION SOLAR</textPath>
+              </text>
+              <text x="60" y="64" text-anchor="middle" fill="#1e1b4b" font-size="11.5" font-weight="700"
+                font-family="Arial, sans-serif">SURAT</text>
+              <polygon points="35,92 37,96 41,96 38,99 39,103 35,100 31,103 32,99 29,96 33,96" fill="#1e1b4b" />
+              <polygon points="85,92 87,96 91,96 88,99 89,103 85,100 81,103 82,99 79,96 83,96" fill="#1e1b4b" />
+            </svg>
+          </div>
+          <div class="signatory-label">Authorised Signatory</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom HSN/SAC Tax Summary Table -->
+    <div class="hsn-section">
+      <table class="hsn-table">
+        <thead>
+          <tr>
+            <th>HSN/SAC Code</th>
+            <th>Taxable (&#8377;)</th>
+            <th>CGST %</th>
+            <th>CGST (&#8377;)</th>
+            <th>SGST %</th>
+            <th>SGST (&#8377;)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% hsnSummary.forEach(function(row) { %>
+            <tr>
+              <td class="text-left">
+                <%= row.hsnSac %>
+              </td>
+              <td class="text-right">
+                <%= fmt(row.taxable) %>
+              </td>
+              <td class="text-right">
+                <%= fmt(row.cgstPercent) %>%
+              </td>
+              <td class="text-right">
+                <%= fmt(row.cgstAmount) %>
+              </td>
+              <td class="text-right">
+                <%= fmt(row.sgstPercent) %>%
+              </td>
+              <td class="text-right">
+                <%= fmt(row.sgstAmount) %>
+              </td>
+            </tr>
+            <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+
+</html>

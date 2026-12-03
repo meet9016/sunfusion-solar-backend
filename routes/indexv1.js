@@ -23,6 +23,7 @@ router.use("/project-detail", require("./projectDetail"));
 router.use("/analytics", require("./analytics"));
 router.use("/quotation", require("./quotation"));
 router.use("/quotation-options", require("./quotationOption"));
+router.use("/invoice", require("./invoice"));
 router.use("/city", require("./city"));
 
 module.exports = router;
