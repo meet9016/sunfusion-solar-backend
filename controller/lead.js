@@ -5,9 +5,16 @@ const LeadStatus = require("../model/leadStatus");
 const LeadSource = require("../model/leadSources");
 const LeadLabel = require("../model/leadLabel");
 const Notification = require("../model/notification");
+const ProjectDetail = require("../model/projectDetail");
 const ExcelJS = require("exceljs");
 const fs = require("fs");
 const { uploadToExternalService, deleteFileFromExternalService } = require("../utils/externalUploader");
+const { round2 } = require("../utils/invoiceHelper");
+const {
+  formatAmountInWordsTitle,
+  generateNextSlipNo,
+  renderPaymentSlipPdfBuffer,
+} = require("../utils/paymentSlipHelper");
 
 const sanitizeObjectId = (id) => {
   if (id === "" || id === "null" || id === "undefined" || id === null) return undefined;
@@ -2265,17 +2272,86 @@ exports.bulkImportLeads = async (req, res) => {
 exports.addPayment = async (req, res) => {
   try {
     const { leadId } = req.params;
-    const { amount, date, mode } = req.body;
+    const {
+      slipNo,
+      customerName,
+      phone,
+      siteAddress,
+      projectRefNo,
+      systemSize,
+      paymentStage,
+      amount,
+      date,
+      mode,
+      txnRefNo,
+      bankName,
+      totalProjectCost,
+    } = req.body;
 
     const lead = await LEAD.findById(leadId);
     if (!lead) {
       return res.status(404).json({ status: "Fail", message: "Lead not found" });
     }
 
+    const amountNum = Number(amount);
+    if (!Number.isFinite(amountNum) || amountNum <= 0) {
+      return res.status(400).json({ status: "Fail", message: "Payment amount must be greater than 0" });
+    }
+    if (!date || Number.isNaN(new Date(date).getTime())) {
+      return res.status(400).json({ status: "Fail", message: "Valid payment date is required" });
+    }
+    if (!mode) {
+      return res.status(400).json({ status: "Fail", message: "Payment mode is required" });
+    }
+
+    const projectDetail = await ProjectDetail.findOne({ lead: leadId }).lean().catch(() => null);
+    const existingPayments = Array.isArray(lead.payments) ? lead.payments : [];
+    const previousReceived = existingPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    const paidTillDate = round2(previousReceived + amountNum);
+
+    const parsedProjectCost =
+      totalProjectCost !== undefined && totalProjectCost !== null && String(totalProjectCost).trim() !== ""
+        ? Number(totalProjectCost)
+        : Number(
+            existingPayments[existingPayments.length - 1]?.totalProjectCost ||
+            projectDetail?.projectAmount ||
+            lead.amount ||
+            paidTillDate
+          );
+
+    const safeProjectCost = Number.isFinite(parsedProjectCost) && parsedProjectCost >= 0
+      ? round2(parsedProjectCost)
+      : paidTillDate;
+
+    if (safeProjectCost > 0 && paidTillDate > safeProjectCost) {
+      const remainingDue = round2(Math.max(0, safeProjectCost - previousReceived));
+      return res.status(400).json({
+        status: "Fail",
+        message: `Amount received cannot exceed remaining balance due (₹ ${remainingDue.toLocaleString("en-IN")})`,
+      });
+    }
+
+    const balanceDue = round2(Math.max(0, safeProjectCost - paidTillDate));
+    const resolvedSlipNo = String(slipNo || "").trim() || (await generateNextSlipNo(LEAD));
+    const siteParts = [lead.address, lead.city].filter((v) => v && String(v).trim());
+
     const payment = {
-      amount: Number(amount),
+      slipNo: resolvedSlipNo,
+      customerName: String(customerName || lead.fullName || "").trim(),
+      phone: String(phone || lead.contact || "").trim(),
+      siteAddress: String(siteAddress || siteParts.join(", ") || "").trim(),
+      projectRefNo: String(projectRefNo || projectDetail?.leadRefrance || "").trim(),
+      systemSize: String(systemSize || lead.kwRequirement || "").trim(),
+      paymentStage: String(paymentStage || (existingPayments.length === 0 ? "ADVANCE" : "INSTALLMENT")).trim(),
+      amount: round2(amountNum),
       date: new Date(date),
       mode,
+      txnRefNo: String(txnRefNo || "").trim(),
+      bankName: String(bankName || "").trim(),
+      totalProjectCost: safeProjectCost,
+      paidTillDate,
+      balanceDue,
+      amountInWords: formatAmountInWordsTitle(amountNum),
     };
 
     // Handle payment proof
@@ -2288,18 +2364,21 @@ exports.addPayment = async (req, res) => {
       };
     }
 
-    lead.payments = lead.payments || [];
+    lead.payments = existingPayments;
     lead.payments.push(payment);
 
     // Update total payment amount
-    lead.paymentAmount = lead.payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    lead.paymentAmount = paidTillDate;
 
     await lead.save();
+
+    const savedPayment = lead.payments[lead.payments.length - 1];
 
     return res.status(200).json({
       status: "Success",
       message: "Payment added successfully",
       data: lead,
+      payment: savedPayment,
     });
   } catch (error) {
     console.error(error);
@@ -2317,19 +2396,73 @@ exports.getPayments = async (req, res) => {
       return res.status(404).json({ status: "Fail", message: "Lead not found" });
     }
 
+    const projectDetail = await ProjectDetail.findOne({ lead: leadId }).lean().catch(() => null);
     const payments = lead.payments || [];
-    const totalReceived = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const totalReceived = round2(payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0));
+    const lastPayment = payments.length > 0 ? payments[payments.length - 1] : null;
+    const defaultProjectCost = Number(
+      lastPayment?.totalProjectCost ?? projectDetail?.projectAmount ?? lead.amount ?? 0
+    ) || 0;
+    const defaultProjectRefNo =
+      lastPayment?.projectRefNo || projectDetail?.leadRefrance || `SF-P${String(payments.length + 1).padStart(3, "0")}`;
+    const nextSlipNo = await generateNextSlipNo(LEAD);
+    const siteParts = [lead.address, lead.city].filter((v) => v && String(v).trim());
 
     return res.status(200).json({
       status: "Success",
       data: {
         payments,
         totalReceived,
+        leadSummary: {
+          customerName: lead.fullName || "",
+          phone: lead.contact || "",
+          siteAddress: siteParts.join(", "),
+          systemSize: lead.kwRequirement || "",
+          defaultProjectCost,
+          defaultProjectRefNo,
+          nextSlipNo,
+        },
       },
     });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ status: "Fail", message: error.message });
+  }
+};
+
+// Download dynamic Payment Slip PDF for a specific payment
+exports.downloadPaymentSlipPdf = async (req, res) => {
+  try {
+    const { leadId, paymentId } = req.params;
+    const lead = await LEAD.findById(leadId).lean();
+
+    if (!lead) {
+      return res.status(404).json({ status: "Fail", message: "Lead not found" });
+    }
+
+    const payments = Array.isArray(lead.payments) ? lead.payments : [];
+    const paymentIndex = payments.findIndex((p) => String(p._id) === String(paymentId));
+    if (paymentIndex === -1) {
+      return res.status(404).json({ status: "Fail", message: "Payment not found" });
+    }
+
+    const projectDetail = await ProjectDetail.findOne({ lead: leadId }).lean().catch(() => null);
+    const { buffer, slipNo } = await renderPaymentSlipPdfBuffer({
+      lead,
+      payment: payments[paymentIndex],
+      projectDetail,
+      paymentIndex,
+    });
+
+    const safeSlipNo = String(slipNo || "payment_slip").replace(/[^a-zA-Z0-9_-]/g, "_");
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="Payment_Slip_${safeSlipNo}.pdf"`);
+    return res.send(buffer);
+  } catch (error) {
+    console.error("Failed to generate payment slip PDF:", error);
+    if (!res.headersSent) {
+      return res.status(500).json({ status: "Fail", message: "Failed to generate payment slip PDF" });
+    }
   }
 };
 

@@ -10,6 +10,7 @@ const {
   calculateInvoiceTotals,
   buildHsnSummary,
 } = require("../utils/invoiceHelper");
+const { getCompanyProfileData } = require("../utils/companyProfileHelper");
 
 let invoiceBrowser = null;
 const getBrowser = async () => {
@@ -297,12 +298,14 @@ exports.downloadInvoicePdf = async (req, res) => {
     }
 
     const templatePath = path.join(__dirname, "../views/invoiceTemplate.ejs");
-    const logoDataUri = readLogoDataUri();
+    const company = await getCompanyProfileData();
+    const logoDataUri = company.logoDataUri || readLogoDataUri();
     const hsnSummary = buildHsnSummary(invoice.items);
     const formattedDate = formatInvoiceDate(invoice.invoiceDate || invoice.createdAt);
 
     const html = await ejs.renderFile(templatePath, {
       invoice,
+      company,
       hsnSummary,
       formattedDate,
       logoDataUri,

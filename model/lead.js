@@ -168,9 +168,26 @@ const LeadSchema = new Schema(
     },
     payments: [
       {
+        slipNo: { type: String, trim: true },
+        customerName: { type: String, trim: true },
+        phone: { type: String, trim: true },
+        siteAddress: { type: String, trim: true },
+        projectRefNo: { type: String, trim: true },
+        systemSize: { type: String, trim: true },
+        paymentStage: { type: String, trim: true },
         amount: { type: Number, required: true },
         date: { type: Date, required: true },
-        mode: { type: String, required: true, enum: ['Cash', 'GPay', 'Bank Transfer'] },
+        mode: {
+          type: String,
+          required: true,
+          enum: ['Cash', 'GPay', 'Bank Transfer', 'UPI', 'Cheque', 'NEFT / RTGS'],
+        },
+        txnRefNo: { type: String, trim: true },
+        bankName: { type: String, trim: true },
+        totalProjectCost: { type: Number },
+        paidTillDate: { type: Number },
+        balanceDue: { type: Number },
+        amountInWords: { type: String, trim: true },
         proof: {
           originalName: String,
           filename: String,

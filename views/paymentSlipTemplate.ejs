@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Payment Slip - <%= slip.slipNo %></title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm;
+    }
+
+    body {
+      font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif;
+      color: #111827;
+      font-size: 9pt;
+      line-height: 1.35;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .slip-container {
+      width: 100%;
+      border: 1px solid #111827;
+      background: #ffffff;
+    }
+
+    /* Top Header */
+    .slip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px 12px;
+      background: #ffffff;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-img {
+      max-width: 215px;
+      max-height: 62px;
+      object-fit: contain;
+    }
+
+    .company-meta {
+      text-align: right;
+      font-size: 7.8pt;
+      color: #111827;
+      line-height: 1.42;
+      max-width: 58%;
+    }
+
+    .proprietor {
+      font-weight: 600;
+      color: #111827;
+      font-size: 8.2pt;
+    }
+
+    /* Gold Divider Line with white gap below */
+    .gold-strip {
+      height: 1.8px;
+      width: 100%;
+      background: #eab308;
+    }
+
+    .header-spacer {
+      height: 12px;
+      width: 100%;
+      background: #ffffff;
+    }
+
+    /* Purple Banner */
+    .title-banner {
+      background: #31165e;
+      color: #ffffff;
+      text-align: center;
+      font-size: 12pt;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 6px 12px;
+      text-transform: uppercase;
+    }
+
+    /* Details Grid Table */
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .details-table td {
+      border: 1px solid #c4b5dc;
+      padding: 5.5px 8px;
+      font-size: 8.5pt;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    .lbl-cell {
+      width: 21%;
+      background: #efedf7;
+      font-weight: 700;
+      color: #31165e;
+    }
+
+    .val-cell {
+      width: 29%;
+      background: #ffffff;
+      color: #111827;
+    }
+
+    .slip-pill {
+      display: block;
+      width: 100%;
+      background: #edf1f7;
+      color: #1d4ed8;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    .phone-val {
+      text-align: right;
+    }
+
+    .bold-val {
+      font-weight: 700;
+    }
+
+    .purple-bold-val {
+      font-weight: 700;
+      color: #31165e;
+    }
+
+    .due-val {
+      font-weight: 700;
+      color: #dc2626;
+    }
+
+    /* Gap between details and signature box */
+    .mid-spacer {
+      height: 12px;
+      width: 100%;
+      background: #ffffff;
+    }
+
+    /* Signature Table (Header bar on top + blank boxes below) */
+    .sign-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .sign-table th {
+      width: 50%;
+      background: #efedf7;
+      color: #31165e;
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 8px;
+      border-top: 1px solid #c4b5dc;
+      border-bottom: 1px solid #c4b5dc;
+      border-right: 1px solid #c4b5dc;
+    }
+
+    .sign-table th:last-child {
+      border-right: none;
+    }
+
+    .sign-table td {
+      width: 50%;
+      height: 76px;
+      background: #ffffff;
+      border-bottom: 1px solid #c4b5dc;
+      border-right: 1px solid #c4b5dc;
+    }
+
+    .sign-table td:last-child {
+      border-right: none;
+    }
+
+    /* Footer */
+    .slip-footer {
+      padding: 16px 14px 14px;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    .footer-note {
+      font-size: 7.8pt;
+      font-style: italic;
+      color: #374151;
+      margin-bottom: 7px;
+    }
+
+    .footer-bank {
+      font-size: 7.3pt;
+      color: #6b7280;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="slip-container">
+    <!-- Top Header -->
+    <div class="slip-header">
+      <div class="logo-box">
+        <% if (logoDataUri) { %>
+          <img src="<%= logoDataUri %>" alt="<%= company.companyName %> Logo" class="logo-img" />
+        <% } %>
+      </div>
+
+      <div class="company-meta">
+        <div class="proprietor"><%= company.proprietorName %></div>
+        <div style="white-space: pre-line;"><%= company.address %></div>
+        <div>GSTIN: <%= company.gstin %> | Ph: <%= company.phone %> | Email: <%= company.email %></div>
+      </div>
+    </div>
+
+    <div class="gold-strip"></div>
+    <div class="header-spacer"></div>
+    <div class="title-banner">PAYMENT SLIP</div>
+
+    <!-- Payment Details Table -->
+    <table class="details-table">
+      <tr>
+        <td class="lbl-cell">Slip No.</td>
+        <td class="val-cell"><span class="slip-pill"><%= slip.slipNo %></span></td>
+        <td class="lbl-cell">Date</td>
+        <td class="val-cell"><%= slip.date %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Customer Name</td>
+        <td class="val-cell"><%= slip.customerName %></td>
+        <td class="lbl-cell">Phone</td>
+        <td class="val-cell phone-val"><%= slip.phone %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Site Address</td>
+        <td class="val-cell" colspan="3"><%= slip.siteAddress %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Project Ref. No.</td>
+        <td class="val-cell"><%= slip.projectRefNo %></td>
+        <td class="lbl-cell">System Size (kWp)</td>
+        <td class="val-cell"><%= slip.systemSize %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Payment Stage</td>
+        <td class="val-cell"><%= slip.paymentStage %></td>
+        <td class="lbl-cell">Payment Mode</td>
+        <td class="val-cell"><%= slip.paymentMode %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Txn / Cheque / UTR No.</td>
+        <td class="val-cell"><%= slip.txnRefNo %></td>
+        <td class="lbl-cell">Bank &amp; Payment Date</td>
+        <td class="val-cell"><%= slip.bankAndDate %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Amount Received</td>
+        <td class="val-cell purple-bold-val">&#8377; <%= slip.amountReceivedFormatted %></td>
+        <td class="lbl-cell">Total Project Cost</td>
+        <td class="val-cell bold-val">&#8377; <%= slip.totalProjectCostFormatted %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Paid Till Date</td>
+        <td class="val-cell bold-val">&#8377; <%= slip.paidTillDateFormatted %></td>
+        <td class="lbl-cell">Balance Due</td>
+        <td class="val-cell due-val">&#8377; <%= slip.balanceDueFormatted %></td>
+      </tr>
+      <tr>
+        <td class="lbl-cell">Amount in Words</td>
+        <td class="val-cell bold-val" colspan="3"><%= slip.amountInWords %></td>
+      </tr>
+    </table>
+
+    <div class="mid-spacer"></div>
+
+    <!-- Signatures -->
+    <table class="sign-table">
+      <thead>
+        <tr>
+          <th>Customer Signature</th>
+          <th>For SunFusion &ndash; Authorised Signatory &amp; Stamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Footer Notes -->
+    <div class="slip-footer">
+      <div class="footer-note">
+        Cheque payments are subject to realisation. This slip confirms the payment received only.
+      </div>
+      <div class="footer-bank">
+        Bank: Bank Of Baroda, Honey Park Road, Surat &nbsp;|&nbsp; A/C Name: SUNFUSION &nbsp;|&nbsp; A/C No: 31530100009306 &nbsp;|&nbsp; IFSC: BARB0HONEYP
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

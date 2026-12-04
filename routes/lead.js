@@ -31,6 +31,7 @@ let {
   bulkImportLeads,
   addPayment,
   getPayments,
+  downloadPaymentSlipPdf,
   deleteQuotation,
   getQuotation,
   getDashboardStats,
@@ -130,6 +131,7 @@ router.get('/:leadId/quotation/:quotationId', authMiddleware, leadReadScope(), g
 
 // Payment routes
 router.get('/:leadId/payments', authMiddleware, leadReadScope(), getPayments);
+router.get('/:leadId/payments/:paymentId/pdf', authMiddleware, leadReadScope(), downloadPaymentSlipPdf);
 router.post('/:leadId/payments', authMiddleware, authorize("lead", "update"), paymentUpload.single("proof"), addPayment);
 
 module.exports = router;

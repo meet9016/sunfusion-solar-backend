@@ -358,26 +358,22 @@
     <!-- Top Company Header -->
     <div class="header-row">
       <div class="company-info">
-        <div class="company-name">SUNFUSION</div>
-        <div class="company-address">
-          A-2 Sangam Row House, Bh CNG Pump,<br />
-          LP Sawani, Adajan,<br />
-          SURAT, Gujarat - 395009
-        </div>
+        <div class="company-name"><%= company.companyName %></div>
+        <div class="company-address" style="white-space: pre-line;"><%= company.address %></div>
         <div class="company-contact">
           <span class="contact-item">
             <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor">
               <path
                 d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
             </svg>
-            +91 8200802153
+            <%= company.phone %>
           </span>
           <span class="contact-item">
             <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor">
               <path
                 d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
             </svg>
-            sunfusion17@gmail.com
+            <%= company.email %>
           </span>
           <span class="contact-item">
             <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -385,14 +381,14 @@
               <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
               <line x1="2.5" y1="12" x2="21.5" y2="12" />
             </svg>
-            https://www.sunnfusion.in
+            <%= company.website %>
           </span>
         </div>
       </div>
 
       <div class="logo-wrap">
         <% if (logoDataUri) { %>
-          <img src="<%= logoDataUri %>" alt="SunFusion Logo" class="company-logo" />
+          <img src="<%= logoDataUri %>" alt="<%= company.companyName %> Logo" class="company-logo" />
           <% } %>
       </div>
     </div>
@@ -407,7 +403,7 @@
     </div>
 
     <div class="gst-date-row">
-      <div><strong>GSTIN :</strong> 24FRUPR2266F1ZA</div>
+      <div><strong>GSTIN :</strong> <%= company.gstin %></div>
       <div><strong>Date :</strong>
         <%= formattedDate %>
       </div>
@@ -546,7 +542,7 @@
         </table>
 
         <div class="signatory-box">
-          <div class="signatory-for">For, SUNFUSION</div>
+          <div class="signatory-for">For, <%= company.companyName %></div>
           <div class="stamp-wrap">
             <svg width="72" height="72" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
               <circle cx="60" cy="60" r="54" fill="none" stroke="#1e1b4b" stroke-width="3" />
