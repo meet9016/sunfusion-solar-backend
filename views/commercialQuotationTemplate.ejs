@@ -1073,623 +1073,726 @@
 </head>
 
 <body>
-  <% const c = vm.commercial || {}; %>
+  <% const c=vm.commercial || {}; %>
 
-  <!-- ==================== PAGE 1: COVER ==================== -->
-  <section class="page">
-    <div class="c1-top-band">
-      <div class="c1-logo-card">
-        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="c1-logo" />
+    <!-- ==================== PAGE 1: COVER ==================== -->
+    <section class="page">
+      <div class="c1-top-band">
+        <div class="c1-logo-card">
+          <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="c1-logo" />
+        </div>
+        <div class="c1-top-right">
+          <div class="c1-qno-pill">Quotation No.: <%= c.quotationNo %>
+          </div>
+          <div class="c1-top-meta">Date: <%= vm.quotationDateStr %>
+          </div>
+          <div class="c1-top-meta">Prepared By: <b>
+              <%= c.preparedBy %>
+            </b></div>
+        </div>
       </div>
-      <div class="c1-top-right">
-        <div class="c1-qno-pill">Quotation No.: <%= c.quotationNo %></div>
-        <div class="c1-top-meta">Date: <%= vm.quotationDateStr %></div>
-        <div class="c1-top-meta">Prepared By: <b><%= c.preparedBy %></b></div>
-      </div>
-    </div>
-    <div class="c1-gold-rule"></div>
+      <div class="c1-gold-rule"></div>
 
-    <div class="c1-hero-title-wrap">
-      <div class="c1-eyebrow">Techno-Commercial Solar Proposal</div>
-      <div class="c1-headline-row">
-        <div class="c1-title-kw"><%= c.sizeKwLabel %> On-Grid</div>
-        <div class="c1-title-main">Solar Power Proposal</div>
-        <div class="c1-subtitle">Grid-Tied Rooftop Solar Power Plant &nbsp;|&nbsp; Turnkey EPC Solution</div>
+      <div class="c1-hero-title-wrap">
+        <div class="c1-eyebrow">Techno-Commercial Solar Proposal</div>
+        <div class="c1-headline-row">
+          <div class="c1-title-kw">
+            <%= c.sizeKwLabel %> On-Grid
+          </div>
+          <div class="c1-title-main">Solar Power Proposal</div>
+          <div class="c1-subtitle">Grid-Tied Rooftop Solar Power Plant &nbsp;|&nbsp; Turnkey EPC Solution</div>
+        </div>
       </div>
-    </div>
 
-    <div class="c1-media-card-wrap">
-      <div class="c1-media-card">
-        <img src="<%= c.bannerImgSrc || vm.houseSrc %>" alt="Commercial Solar Power Plant" class="c1-solar-img" />
-        <div class="c1-media-overlay">
-          <div class="c1-stat-pill">
-            <div class="c1-stat-val"><%= c.sizeKwLabel %></div>
-            <div class="c1-stat-lbl">System Capacity</div>
-          </div>
-          <div class="c1-stat-pill">
-            <div class="c1-stat-val"><%= c.totalPanels > 0 ? c.totalPanels + ' × ' + c.wattVal + 'Wp' : c.wattVal + ' Wp' %></div>
-            <div class="c1-stat-lbl">PV Modules</div>
-          </div>
-          <div class="c1-stat-pill">
-            <div class="c1-stat-val"><%= c.inverterKwLabel %></div>
-            <div class="c1-stat-lbl">Grid-Tied Inverter</div>
-          </div>
-          <div class="c1-stat-pill">
-            <div class="c1-stat-val"><%= c.paybackSummary %></div>
-            <div class="c1-stat-lbl">Expected Payback</div>
+      <div class="c1-media-card-wrap">
+        <div class="c1-media-card">
+          <img src="<%= c.bannerImgSrc || vm.houseSrc %>" alt="Commercial Solar Power Plant" class="c1-solar-img" />
+          <div class="c1-media-overlay">
+            <div class="c1-stat-pill">
+              <div class="c1-stat-val">
+                <%= c.sizeKwLabel %>
+              </div>
+              <div class="c1-stat-lbl">System Capacity</div>
+            </div>
+            <div class="c1-stat-pill">
+              <div class="c1-stat-val">
+                <%= c.totalPanels> 0 ? c.totalPanels + ' × ' + c.wattVal + 'Wp' : c.wattVal + ' Wp' %>
+              </div>
+              <div class="c1-stat-lbl">PV Modules</div>
+            </div>
+            <div class="c1-stat-pill">
+              <div class="c1-stat-val">
+                <%= c.inverterKwLabel %>
+              </div>
+              <div class="c1-stat-lbl">Grid-Tied Inverter</div>
+            </div>
+            <div class="c1-stat-pill">
+              <div class="c1-stat-val">
+                <%= c.paybackSummary %>
+              </div>
+              <div class="c1-stat-lbl">Expected Payback</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="c1-party-grid">
-      <div class="c1-party-card">
-        <div class="c1-party-kicker">Prepared For</div>
-        <div class="c1-party-name"><%= vm.customerName || 'Customer' %></div>
-        <div class="c1-party-line"><%= c.siteAddress %></div>
-        <% if (c.contactDisplay && c.contactDisplay !== 'NA') { %>
-          <div class="c1-party-line">+91 <%= String(c.contactDisplay).replace(/^(\+?91\s*)/, '') %></div>
-        <% } %>
+      <div class="c1-party-grid">
+        <div class="c1-party-card">
+          <div class="c1-party-kicker">Prepared For</div>
+          <div class="c1-party-name">
+            <%= vm.customerName || 'Customer' %>
+          </div>
+          <div class="c1-party-line">
+            <%= c.siteAddress %>
+          </div>
+          <% if (c.contactDisplay && c.contactDisplay !=='NA' ) { %>
+            <div class="c1-party-line">+91 <%= String(c.contactDisplay).replace(/^(\+?91\s*)/, '' ) %>
+            </div>
+            <% } %>
+        </div>
+        <div class="c1-party-card gold-card">
+          <div class="c1-party-kicker">Prepared By</div>
+          <div class="c1-party-name purple">SUNFUSION</div>
+          <div class="c1-party-line">Surat · Vyara · Bharuch · Ankleshwar</div>
+          <div class="c1-party-line">+91 8200802153 &nbsp;|&nbsp; +91 6353950719</div>
+        </div>
       </div>
-      <div class="c1-party-card gold-card">
-        <div class="c1-party-kicker">Prepared By</div>
-        <div class="c1-party-name purple">SUNFUSION</div>
-        <div class="c1-party-line">Surat · Vyara · Bharuch · Ankleshwar</div>
-        <div class="c1-party-line">+91 8200802153 &nbsp;|&nbsp; +91 6353950719</div>
-      </div>
-    </div>
 
-    <div class="c1-bottom-bar">
-      <span class="tagline">Green Energy. Greater Tomorrow.</span>
-      <span>www.sunnfusion.in &nbsp;|&nbsp; sunfusion17@gmail.com</span>
-    </div>
-  </section>
+      <div class="c1-bottom-bar">
+        <span class="tagline">Green Energy. Greater Tomorrow.</span>
+        <span>www.sunnfusion.in &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+      </div>
+    </section>
 
-  <!-- ==================== PAGE 2: PROJECT SUMMARY ==================== -->
-  <section class="page inner-page">
-    <div class="inner-top-accent"></div>
-    <div class="inner-top-meta">
-      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
-      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
-    </div>
-    <div class="inner-banner">
-      <div class="inner-banner-left">
-        <div class="inner-banner-kicker">01 · Proposal Overview</div>
-        <div class="inner-banner-title">Project <span>Summary</span></div>
+    <!-- ==================== PAGE 2: PROJECT SUMMARY ==================== -->
+    <section class="page inner-page">
+      <div class="inner-top-accent"></div>
+      <div class="inner-top-meta">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+        <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar
+        </div>
       </div>
-      <div class="inner-banner-badge"><%= c.sizeKwLabel %> Plant</div>
-    </div>
+      <div class="inner-banner">
+        <div class="inner-banner-left">
+          <div class="inner-banner-kicker">01 · Proposal Overview</div>
+          <div class="inner-banner-title">Project <span>Summary</span></div>
+        </div>
+        <div class="inner-banner-badge">
+          <%= c.sizeKwLabel %> Plant
+        </div>
+      </div>
 
-    <div class="p2-intro-card">
-      Thank you for considering Sunfusion for your solar requirement. This proposal covers the engineering design, supply, installation, commissioning, and net-metering support for a grid-tied rooftop solar power plant at your premises.
-    </div>
+      <div class="p2-intro-card">
+        Thank you for considering Sunfusion for your solar requirement. This proposal covers the engineering design,
+        supply, installation, commissioning, and net-metering support for a grid-tied rooftop solar power plant at your
+        premises.
+      </div>
 
-    <div class="p2-kpis">
-      <div class="p2-kpi-card">
-        <div class="p2-kpi-val"><%= c.sizeKwLabel %></div>
-        <div class="p2-kpi-lbl">System Size</div>
+      <div class="p2-kpis">
+        <div class="p2-kpi-card">
+          <div class="p2-kpi-val">
+            <%= c.sizeKwLabel %>
+          </div>
+          <div class="p2-kpi-lbl">System Size</div>
+        </div>
+        <div class="p2-kpi-card">
+          <div class="p2-kpi-val">
+            <%= c.totalPanels> 0 ? c.totalPanels + ' Nos' : '-' %>
+          </div>
+          <div class="p2-kpi-lbl">
+            <%= c.wattVal %>Wp Modules
+          </div>
+        </div>
+        <div class="p2-kpi-card">
+          <div class="p2-kpi-val">
+            <%= c.inverterKwShort %>
+          </div>
+          <div class="p2-kpi-lbl">
+            <%= c.inverterPhaseLabel %>
+          </div>
+        </div>
+        <div class="p2-kpi-card">
+          <div class="p2-kpi-val">
+            <%= c.paybackSummary %>
+          </div>
+          <div class="p2-kpi-lbl">Payback Period</div>
+        </div>
       </div>
-      <div class="p2-kpi-card">
-        <div class="p2-kpi-val"><%= c.totalPanels > 0 ? c.totalPanels + ' Nos' : '-' %></div>
-        <div class="p2-kpi-lbl"><%= c.wattVal %>Wp Modules</div>
-      </div>
-      <div class="p2-kpi-card">
-        <div class="p2-kpi-val"><%= c.inverterKwShort %></div>
-        <div class="p2-kpi-lbl"><%= c.inverterPhaseLabel %></div>
-      </div>
-      <div class="p2-kpi-card">
-        <div class="p2-kpi-val"><%= c.paybackSummary %></div>
-        <div class="p2-kpi-lbl">Payback Period</div>
-      </div>
-    </div>
 
-    <div class="sec-bar-heading">Customer &amp; Site Details</div>
-    <div class="card-table-wrap">
-      <table class="kv-table">
-        <tbody>
-          <tr>
-            <td class="k-col">Customer Name</td>
-            <td class="v-col"><%= vm.customerName || '-' %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Site Address</td>
-            <td class="v-col"><%= c.siteAddress %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Contact Person / Mobile</td>
-            <td class="v-col"><%= c.contactDisplay %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Electricity Provider</td>
-            <td class="v-col"><%= c.electricityProvider %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Consumer No. / Sanctioned Load</td>
-            <td class="v-col">NA</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="sec-bar-heading">Proposed System</div>
-    <div class="card-table-wrap" style="margin-bottom:0;">
-      <table class="kv-table">
-        <tbody>
-          <tr>
-            <td class="k-col">System Capacity</td>
-            <td class="v-col"><b><%= c.sizeKwLabel %></b></td>
-          </tr>
-          <tr>
-            <td class="k-col">System Type</td>
-            <td class="v-col">On-Grid (Grid-Tied) Rooftop Solar</td>
-          </tr>
-          <tr>
-            <td class="k-col">Module Technology</td>
-            <td class="v-col"><%= c.moduleTech %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Inverter</td>
-            <td class="v-col"><%= c.inverterName %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Mounting Structure</td>
-            <td class="v-col"><%= c.structureDesc %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Shadow-Free Area Required</td>
-            <td class="v-col"><%= vm.panelAreaDisplay || '[Confirm after site survey]' %></td>
-          </tr>
-          <tr>
-            <td class="k-col">Estimated Yearly Generation</td>
-            <td class="v-col"><b><%= c.yearlyGenUnits %> Units</b></td>
-          </tr>
-          <tr>
-            <td class="k-col">Estimated Annual Savings</td>
-            <td class="v-col"><b><%= c.annualSavingsDisplay %></b></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="inner-footer">
-      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
-      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
-      <span class="footer-page-pill">Page 2 of 7</span>
-    </div>
-  </section>
-
-  <!-- ==================== PAGE 3: OUR BEST OFFER ==================== -->
-  <section class="page inner-page">
-    <div class="inner-top-accent"></div>
-    <div class="inner-top-meta">
-      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
-      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
-    </div>
-    <div class="inner-banner">
-      <div class="inner-banner-left">
-        <div class="inner-banner-kicker">02 · Commercial Investment</div>
-        <div class="inner-banner-title">Our Best <span>Offer</span></div>
-      </div>
-      <div class="inner-banner-badge">INR Quote</div>
-    </div>
-
-    <div class="p3-quote-lead">Price Quote &amp; Payment Schedule for <%= c.sizeKwLabel %> Grid-Tied Rooftop Solar System:</div>
-
-    <div class="card-table-wrap">
-      <table class="price-table">
-        <thead>
-          <tr>
-            <th>Description</th>
-            <th>Amount (INR)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Per KW Rate (Rooftop Solar Power Plant)</td>
-            <td><%= c.perKwRateDisplay %></td>
-          </tr>
-          <tr>
-            <td>Rooftop ON-Grid Solar Power Plant System (<%= c.sizeKwLabel %>)</td>
-            <td><%= c.systemCostDisplay %></td>
-          </tr>
-          <tr>
-            <td>Additional Structure Cost</td>
-            <td>NA</td>
-          </tr>
-          <tr>
-            <td>Net-Metering Cost</td>
-            <td><%= c.meterDisplay %></td>
-          </tr>
-          <tr>
-            <td>GEDA Application Amount</td>
-            <td><%= c.gedaDisplay %></td>
-          </tr>
-          <tr class="cream-row">
-            <td>Grand Total Cost Of The Project</td>
-            <td><%= c.grandTotalDisplay %></td>
-          </tr>
-          <tr>
-            <td>Less: Subsidy</td>
-            <td><%= c.subsidyDisplay %></td>
-          </tr>
-          <tr class="net-row">
-            <td>Net Effective Cost to Customer</td>
-            <td>₹ <%= c.netEffectiveCostDisplay %></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="p3-small-note">* All amounts are in Indian Rupees. Net-metering charges are payable at actuals as per the electricity provider.</div>
-
-    <div class="sec-bar-heading">Payment Schedule</div>
-    <div class="p3-sched-cards">
-      <div class="p3-sched-card">
-        <div class="p3-sched-pct">30%</div>
-        <div class="p3-sched-text">At the time of order confirmation</div>
-      </div>
-      <div class="p3-sched-card">
-        <div class="p3-sched-pct">60%</div>
-        <div class="p3-sched-text">After Material Delivery at Site</div>
-      </div>
-      <div class="p3-sched-card">
-        <div class="p3-sched-pct">10%</div>
-        <div class="p3-sched-text">Before Net Meter Installation</div>
-      </div>
-    </div>
-
-    <div class="sec-bar-heading">Payment &amp; Bank Details</div>
-    <div class="bank-grid">
-      <div class="bank-item">
-        <div class="bank-lbl">Bank Name</div>
-        <div class="bank-val">Bank Of Baroda</div>
-      </div>
-      <div class="bank-item">
-        <div class="bank-lbl">Account Name</div>
-        <div class="bank-val">SUNFUSION</div>
-      </div>
-      <div class="bank-item">
-        <div class="bank-lbl">Account Number</div>
-        <div class="bank-val">31530100009306</div>
-      </div>
-      <div class="bank-item">
-        <div class="bank-lbl">IFSC Code (5th char is Zero)</div>
-        <div class="bank-val">BARB0HONEYP</div>
-      </div>
-      <div class="bank-item">
-        <div class="bank-lbl">Branch</div>
-        <div class="bank-val">Honey Park Road, Gujarat</div>
-      </div>
-      <div class="bank-item">
-        <div class="bank-lbl">GST No.</div>
-        <div class="bank-val">24FRUPR2266F1ZA</div>
-      </div>
-    </div>
-
-    <div class="inner-footer">
-      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
-      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
-      <span class="footer-page-pill">Page 3 of 7</span>
-    </div>
-  </section>
-
-  <!-- ==================== PAGE 4: BILL OF MATERIALS ==================== -->
-  <section class="page inner-page">
-    <div class="inner-top-accent"></div>
-    <div class="inner-top-meta">
-      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
-      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
-    </div>
-    <div class="inner-banner">
-      <div class="inner-banner-left">
-        <div class="inner-banner-kicker">03 · Technical Component Schedule</div>
-        <div class="inner-banner-title">Bill of <span>Materials</span></div>
-      </div>
-      <div class="inner-banner-badge">Tier-1 Make</div>
-    </div>
-
-    <div class="card-table-wrap" style="margin-bottom:0;">
-      <table class="bom-table">
-        <colgroup>
-          <col style="width:7%;" />
-          <col style="width:27%;" />
-          <col style="width:13%;" />
-          <col style="width:33%;" />
-          <col style="width:20%;" />
-        </colgroup>
-        <thead>
-          <tr>
-            <th style="text-align:center;">SR</th>
-            <th>DESCRIPTION</th>
-            <th>QUANTITY</th>
-            <th>SPECIFICATION</th>
-            <th>BRAND</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% (c.bomRows || []).forEach(function(row) { %>
+      <div class="sec-bar-heading">Customer &amp; Site Details</div>
+      <div class="card-table-wrap">
+        <table class="kv-table">
+          <tbody>
             <tr>
-              <td><div class="bom-sr-badge"><%= row.sr %></div></td>
-              <td>
-                <div class="bom-desc-title"><%= row.desc %></div>
-                <% if (row.subDesc) { %>
-                  <div class="bom-desc-sub"><%- row.subDesc %></div>
-                <% } %>
+              <td class="k-col">Customer Name</td>
+              <td class="v-col">
+                <%= vm.customerName || '-' %>
               </td>
-              <td><b><%- row.qty %></b></td>
-              <td><%- row.spec %></td>
-              <td><span class="bom-brand-text"><%= row.brand %></span></td>
             </tr>
-          <% }); %>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="inner-footer">
-      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
-      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
-      <span class="footer-page-pill">Page 4 of 7</span>
-    </div>
-  </section>
-
-  <!-- ==================== PAGE 5: PROJECT TIMELINE & SCOPE ==================== -->
-  <section class="page inner-page">
-    <div class="inner-top-accent"></div>
-    <div class="inner-top-meta">
-      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
-      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
-    </div>
-    <div class="inner-banner">
-      <div class="inner-banner-left">
-        <div class="inner-banner-kicker">04 · Execution Plan</div>
-        <div class="inner-banner-title">Project <span>Timeline</span></div>
+            <tr>
+              <td class="k-col">Site Address</td>
+              <td class="v-col">
+                <%= c.siteAddress %>
+              </td>
+            </tr>
+            <tr>
+              <td class="k-col">Contact Person / Mobile</td>
+              <td class="v-col">
+                <%= c.contactDisplay %>
+              </td>
+            </tr>
+            <tr>
+              <td class="k-col">Electricity Provider</td>
+              <td class="v-col">
+                <%= c.electricityProvider %>
+              </td>
+            </tr>
+            <tr>
+              <td class="k-col">Consumer No. / Sanctioned Load</td>
+              <td class="v-col">NA</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="inner-banner-badge">40 Days Turnkey</div>
-    </div>
 
-    <div class="timeline-wrapper">
-      <div class="timeline-line"></div>
-      <div class="timeline-grid">
-        <div class="timeline-step-card">
-          <div class="tl-circle">1</div>
-          <div class="tl-step-lbl">STEP 1</div>
-          <div class="tl-days">7 Days</div>
-          <div class="tl-desc">Registration &amp; Approval in National Solar Portal</div>
+      <div class="sec-bar-heading">Proposed System</div>
+      <div class="card-table-wrap" style="margin-bottom:0;">
+        <table class="kv-table">
+          <tbody>
+            <tr>
+              <td class="k-col">System Capacity</td>
+              <td class="v-col"><b>
+                  <%= c.sizeKwLabel %>
+                </b></td>
+            </tr>
+            <tr>
+              <td class="k-col">System Type</td>
+              <td class="v-col">On-Grid (Grid-Tied) Rooftop Solar</td>
+            </tr>
+            <tr>
+              <td class="k-col">Module Technology</td>
+              <td class="v-col">
+                <%= c.moduleTech %>
+              </td>
+            </tr>
+            <tr>
+              <td class="k-col">Inverter</td>
+              <td class="v-col">
+                <%= c.inverterName %>
+              </td>
+            </tr>
+            <tr>
+              <td class="k-col">Mounting Structure</td>
+              <td class="v-col">
+                <%= c.structureDesc %>
+              </td>
+            </tr>
+            <tr>
+              <td class="k-col">Shadow-Free Area Required</td>
+              <td class="v-col">
+                <%= vm.panelAreaDisplay || '[Confirm after site survey]' %>
+              </td>
+            </tr>
+            <tr>
+              <td class="k-col">Estimated Yearly Generation</td>
+              <td class="v-col"><b>
+                  <%= c.yearlyGenUnits %> Units
+                </b></td>
+            </tr>
+            <tr>
+              <td class="k-col">Estimated Annual Savings</td>
+              <td class="v-col"><b>
+                  <%= c.annualSavingsDisplay %>
+                </b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inner-footer">
+        <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+        <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+        <span class="footer-page-pill">Page 2 of 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: OUR BEST OFFER ==================== -->
+    <section class="page inner-page">
+      <div class="inner-top-accent"></div>
+      <div class="inner-top-meta">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+        <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar
         </div>
-        <div class="timeline-step-card">
-          <div class="tl-circle">2</div>
-          <div class="tl-step-lbl">STEP 2</div>
-          <div class="tl-days">20 Days</div>
-          <div class="tl-desc">Material Scheduling at Site &amp; Payment Collection</div>
+      </div>
+      <div class="inner-banner">
+        <div class="inner-banner-left">
+          <div class="inner-banner-kicker">02 · Commercial Investment</div>
+          <div class="inner-banner-title">Our Best <span>Offer</span></div>
         </div>
-        <div class="timeline-step-card">
-          <div class="tl-circle">3</div>
-          <div class="tl-step-lbl">STEP 3</div>
-          <div class="tl-days">30 Days</div>
-          <div class="tl-desc">System Installation &amp; Structure Fabrication</div>
+        <div class="inner-banner-badge">INR Quote</div>
+      </div>
+
+      <div class="p3-quote-lead">Price Quote &amp; Payment Schedule for <%= c.sizeKwLabel %> Grid-Tied Rooftop Solar
+          System:</div>
+
+      <div class="card-table-wrap">
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Amount (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Per KW Rate (Rooftop Solar Power Plant)</td>
+              <td>
+                <%= c.perKwRateDisplay %>
+              </td>
+            </tr>
+            <tr>
+              <td>Rooftop ON-Grid Solar Power Plant System (<%= c.sizeKwLabel %>)</td>
+              <td>
+                <%= c.systemCostDisplay %>
+              </td>
+            </tr>
+            <tr>
+              <td>Additional Structure Cost</td>
+              <td>NA</td>
+            </tr>
+            <tr>
+              <td>Net-Metering Cost</td>
+              <td>
+                <%= c.meterDisplay %>
+              </td>
+            </tr>
+            <tr>
+              <td>GEDA Application Amount</td>
+              <td>
+                <%= c.gedaDisplay %>
+              </td>
+            </tr>
+            <tr class="cream-row">
+              <td>Grand Total Cost Of The Project</td>
+              <td>
+                <%= c.grandTotalDisplay %>
+              </td>
+            </tr>
+            <tr>
+              <td>Less: Subsidy</td>
+              <td>
+                <%= c.subsidyDisplay %>
+              </td>
+            </tr>
+            <tr class="net-row">
+              <td>Net Effective Cost to Customer</td>
+              <td>₹ <%= c.netEffectiveCostDisplay %>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p3-small-note">* All amounts are in Indian Rupees. Net-metering charges are payable at actuals as per
+        the electricity provider.</div>
+
+      <div class="sec-bar-heading">Payment Schedule</div>
+      <div class="p3-sched-cards">
+        <div class="p3-sched-card">
+          <div class="p3-sched-pct">30%</div>
+          <div class="p3-sched-text">At the time of order confirmation</div>
         </div>
-        <div class="timeline-step-card">
-          <div class="tl-circle">4</div>
-          <div class="tl-step-lbl">STEP 4</div>
-          <div class="tl-days">40 Days</div>
-          <div class="tl-desc">Net Metering &amp; Statutory Claim</div>
+        <div class="p3-sched-card">
+          <div class="p3-sched-pct">60%</div>
+          <div class="p3-sched-text">After Material Delivery at Site</div>
         </div>
-      </div>
-    </div>
-
-    <div class="sec-bar-heading">Scope of Work</div>
-
-    <div class="scope-card">
-      <div class="scope-card-header">Our Scope (Sunfusion Responsibilities)</div>
-      <ul class="scope-card-list">
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Complete support for National Solar Portal registration and documentation.</span>
-        </li>
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Handling all GEB / DISCOM activities, including net metering applications, file submissions, and follow-ups.</span>
-        </li>
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Full responsibility for installation and fabrication of the solar power system including panels, inverters, wiring, and structure.</span>
-        </li>
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Managing the entire subsidy / statutory application process as per government guidelines.</span>
-        </li>
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Providing necessary documentation post-installation (commissioning report, work completion proof, etc.).</span>
-        </li>
-      </ul>
-    </div>
-
-    <div class="scope-card" style="margin-bottom:0;">
-      <div class="scope-card-header">Customer Scope (Client Responsibilities)</div>
-      <ul class="scope-card-list">
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Customers must monitor and track electricity generation from their system regularly.</span>
-        </li>
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Customers should ensure availability at the site during installation, inspection, and net meter work.</span>
-        </li>
-        <li>
-          <span class="scope-tick-badge">✓</span>
-          <span>Any pending actions from the customer's side with GEB / DISCOM are the customer's responsibility.</span>
-        </li>
-      </ul>
-    </div>
-
-    <div class="inner-footer">
-      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
-      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
-      <span class="footer-page-pill">Page 5 of 7</span>
-    </div>
-  </section>
-
-  <!-- ==================== PAGE 6: WARRANTY & TERMS ==================== -->
-  <section class="page inner-page">
-    <div class="inner-top-accent"></div>
-    <div class="inner-top-meta">
-      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
-      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
-    </div>
-    <div class="inner-banner">
-      <div class="inner-banner-left">
-        <div class="inner-banner-kicker">05 · Assurance &amp; Agreement</div>
-        <div class="inner-banner-title">Warranty &amp; <span>Terms</span></div>
-      </div>
-      <div class="inner-banner-badge">OEM Backed</div>
-    </div>
-
-    <div class="sec-bar-heading">Warranty Summary</div>
-    <div class="warranty-cards">
-      <div class="warranty-card">
-        <div class="w-card-yr">30 Years</div>
-        <div class="w-card-sub">12 Yrs Product</div>
-        <div class="w-card-lbl">PV Modules Performance</div>
-      </div>
-      <div class="warranty-card">
-        <div class="w-card-yr">10 Years</div>
-        <div class="w-card-sub">OEM Warranty</div>
-        <div class="w-card-lbl">On-Grid Inverter</div>
-      </div>
-      <div class="warranty-card">
-        <div class="w-card-yr">3 Years</div>
-        <div class="w-card-sub">Protection</div>
-        <div class="w-card-lbl">MCB (ACDB / DCDB)</div>
-      </div>
-      <div class="warranty-card">
-        <div class="w-card-yr">5 Years</div>
-        <div class="w-card-sub">Structural Care</div>
-        <div class="w-card-lbl">Mounting &amp; Workmanship</div>
-      </div>
-    </div>
-
-    <div class="sec-bar-heading">Terms &amp; Conditions</div>
-    <div class="terms-card">
-      <ul class="terms-list">
-        <li><span class="terms-num-badge">1</span><span>This quotation is valid for <b>[15] days</b> from the date of issue.</span></li>
-        <li><span class="terms-num-badge">2</span><span>Prices are in INR and include GST as shown. Any change in GST rate will apply as per law.</span></li>
-        <li><span class="terms-num-badge">3</span><span>Net-metering and DISCOM charges are payable at actuals as per the electricity provider.</span></li>
-        <li><span class="terms-num-badge">4</span><span>Subsidy, if applicable, is subject to government policy and approval. Sunfusion will assist with the application process.</span></li>
-        <li><span class="terms-num-badge">5</span><span>Timelines depend on portal / DISCOM approvals and site readiness, and may change due to factors beyond our control.</span></li>
-        <li><span class="terms-num-badge">6</span><span>Customer to provide shadow-free roof access, water, and electricity during installation.</span></li>
-        <li><span class="terms-num-badge">7</span><span>Product warranties are provided by the respective manufacturers. Warranty does not cover damage from misuse, unauthorised changes, or natural calamities.</span></li>
-      </ul>
-    </div>
-
-    <div class="sec-bar-heading">Acceptance &amp; Sign-Off</div>
-    <div class="accept-grid">
-      <div class="accept-box">
-        <div class="accept-title">For SUNFUSION</div>
-        <div class="accept-line">Signature: _____________________</div>
-        <div class="accept-line">Name: _________________________</div>
-        <div class="accept-line">Date: _________________________</div>
-      </div>
-      <div class="accept-box">
-        <div class="accept-title">Customer Acceptance</div>
-        <div class="accept-line">Signature: _____________________</div>
-        <div class="accept-line">Name: _________________________</div>
-        <div class="accept-line">Date: _________________________</div>
-      </div>
-    </div>
-
-    <div class="inner-footer">
-      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
-      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
-      <span class="footer-page-pill">Page 6 of 7</span>
-    </div>
-  </section>
-
-  <!-- ==================== PAGE 7: CONTACT US ==================== -->
-  <section class="page inner-page">
-    <div class="inner-top-accent"></div>
-    <div class="inner-top-meta">
-      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
-      <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar</div>
-    </div>
-    <div class="inner-banner">
-      <div class="inner-banner-left">
-        <div class="inner-banner-kicker">06 · Connect With Us</div>
-        <div class="inner-banner-title">For Further Queries <span>Contact Us</span></div>
-      </div>
-      <div class="inner-banner-badge">Support Desk</div>
-    </div>
-
-    <div class="p7-contact-grid">
-      <div class="p7-contact-card">
-        <div class="p7-icon-badge">
-          <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
-          </svg>
-        </div>
-        <div>
-          <div class="p7-c-lbl">Service Locations</div>
-          <div class="p7-c-val">Surat / Vyara / Bharuch / Ankleshwar</div>
+        <div class="p3-sched-card">
+          <div class="p3-sched-pct">10%</div>
+          <div class="p3-sched-text">Before Net Meter Installation</div>
         </div>
       </div>
 
-      <div class="p7-contact-card">
-        <div class="p7-icon-badge">
-          <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
-          </svg>
+      <div class="sec-bar-heading">Payment &amp; Bank Details</div>
+      <div class="bank-grid">
+        <div class="bank-item">
+          <div class="bank-lbl">Bank Name</div>
+          <div class="bank-val">ICICI Bank</div>
         </div>
-        <div>
-          <div class="p7-c-lbl">Contact Numbers</div>
-          <div class="p7-c-val">+91 8200802153 &nbsp;|&nbsp; +91 6353950719</div>
+        <div class="bank-item">
+          <div class="bank-lbl">Account Name</div>
+          <div class="bank-val">SunFusion</div>
+        </div>
+        <div class="bank-item">
+          <div class="bank-lbl">Account Number</div>
+          <div class="bank-val">138605501498</div>
+        </div>
+        <div class="bank-item">
+          <div class="bank-lbl">IFSC Code (5th char is Zero)</div>
+          <div class="bank-val">ICIC0001386</div>
+        </div>
+        <div class="bank-item">
+          <div class="bank-lbl">Branch</div>
+          <div class="bank-val">Honey Park Road, Gujarat</div>
+        </div>
+        <div class="bank-item">
+          <div class="bank-lbl">GST No.</div>
+          <div class="bank-val">24FRUPR2266F1ZA</div>
+        </div>
+      </div>
+
+      <div class="inner-footer">
+        <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+        <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+        <span class="footer-page-pill">Page 3 of 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: BILL OF MATERIALS ==================== -->
+    <section class="page inner-page">
+      <div class="inner-top-accent"></div>
+      <div class="inner-top-meta">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+        <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar
+        </div>
+      </div>
+      <div class="inner-banner">
+        <div class="inner-banner-left">
+          <div class="inner-banner-kicker">03 · Technical Component Schedule</div>
+          <div class="inner-banner-title">Bill of <span>Materials</span></div>
+        </div>
+        <div class="inner-banner-badge">Tier-1 Make</div>
+      </div>
+
+      <div class="card-table-wrap" style="margin-bottom:0;">
+        <table class="bom-table">
+          <colgroup>
+            <col style="width:7%;" />
+            <col style="width:27%;" />
+            <col style="width:13%;" />
+            <col style="width:33%;" />
+            <col style="width:20%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th style="text-align:center;">SR</th>
+              <th>DESCRIPTION</th>
+              <th>QUANTITY</th>
+              <th>SPECIFICATION</th>
+              <th>BRAND</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% (c.bomRows || []).forEach(function(row) { %>
+              <tr>
+                <td>
+                  <div class="bom-sr-badge">
+                    <%= row.sr %>
+                  </div>
+                </td>
+                <td>
+                  <div class="bom-desc-title">
+                    <%= row.desc %>
+                  </div>
+                  <% if (row.subDesc) { %>
+                    <div class="bom-desc-sub"><%- row.subDesc %></div>
+                    <% } %>
+                </td>
+                <td><b><%- row.qty %></b></td>
+                <td><%- row.spec %></td>
+                <td><span class="bom-brand-text">
+                    <%= row.brand %>
+                  </span></td>
+              </tr>
+              <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inner-footer">
+        <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+        <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+        <span class="footer-page-pill">Page 4 of 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: PROJECT TIMELINE & SCOPE ==================== -->
+    <section class="page inner-page">
+      <div class="inner-top-accent"></div>
+      <div class="inner-top-meta">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+        <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar
+        </div>
+      </div>
+      <div class="inner-banner">
+        <div class="inner-banner-left">
+          <div class="inner-banner-kicker">04 · Execution Plan</div>
+          <div class="inner-banner-title">Project <span>Timeline</span></div>
+        </div>
+        <div class="inner-banner-badge">40 Days Turnkey</div>
+      </div>
+
+      <div class="timeline-wrapper">
+        <div class="timeline-line"></div>
+        <div class="timeline-grid">
+          <div class="timeline-step-card">
+            <div class="tl-circle">1</div>
+            <div class="tl-step-lbl">STEP 1</div>
+            <div class="tl-days">7 Days</div>
+            <div class="tl-desc">Registration &amp; Approval in National Solar Portal</div>
+          </div>
+          <div class="timeline-step-card">
+            <div class="tl-circle">2</div>
+            <div class="tl-step-lbl">STEP 2</div>
+            <div class="tl-days">20 Days</div>
+            <div class="tl-desc">Material Scheduling at Site &amp; Payment Collection</div>
+          </div>
+          <div class="timeline-step-card">
+            <div class="tl-circle">3</div>
+            <div class="tl-step-lbl">STEP 3</div>
+            <div class="tl-days">30 Days</div>
+            <div class="tl-desc">System Installation &amp; Structure Fabrication</div>
+          </div>
+          <div class="timeline-step-card">
+            <div class="tl-circle">4</div>
+            <div class="tl-step-lbl">STEP 4</div>
+            <div class="tl-days">40 Days</div>
+            <div class="tl-desc">Net Metering &amp; Statutory Claim</div>
+          </div>
         </div>
       </div>
 
-      <div class="p7-contact-card">
-        <div class="p7-icon-badge">
-          <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-          </svg>
+      <div class="sec-bar-heading">Scope of Work</div>
+
+      <div class="scope-card">
+        <div class="scope-card-header">Our Scope (Sunfusion Responsibilities)</div>
+        <ul class="scope-card-list">
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Complete support for National Solar Portal registration and documentation.</span>
+          </li>
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Handling all GEB / DISCOM activities, including net metering applications, file submissions, and
+              follow-ups.</span>
+          </li>
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Full responsibility for installation and fabrication of the solar power system including panels,
+              inverters, wiring, and structure.</span>
+          </li>
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Managing the entire subsidy / statutory application process as per government guidelines.</span>
+          </li>
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Providing necessary documentation post-installation (commissioning report, work completion proof,
+              etc.).</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="scope-card" style="margin-bottom:0;">
+        <div class="scope-card-header">Customer Scope (Client Responsibilities)</div>
+        <ul class="scope-card-list">
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Customers must monitor and track electricity generation from their system regularly.</span>
+          </li>
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Customers should ensure availability at the site during installation, inspection, and net meter
+              work.</span>
+          </li>
+          <li>
+            <span class="scope-tick-badge">✓</span>
+            <span>Any pending actions from the customer's side with GEB / DISCOM are the customer's
+              responsibility.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="inner-footer">
+        <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+        <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+        <span class="footer-page-pill">Page 5 of 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: WARRANTY & TERMS ==================== -->
+    <section class="page inner-page">
+      <div class="inner-top-accent"></div>
+      <div class="inner-top-meta">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+        <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar
         </div>
-        <div>
-          <div class="p7-c-lbl">Email Us</div>
-          <div class="p7-c-val">sunfusion17@gmail.com</div>
+      </div>
+      <div class="inner-banner">
+        <div class="inner-banner-left">
+          <div class="inner-banner-kicker">05 · Assurance &amp; Agreement</div>
+          <div class="inner-banner-title">Warranty &amp; <span>Terms</span></div>
+        </div>
+        <div class="inner-banner-badge">OEM Backed</div>
+      </div>
+
+      <div class="sec-bar-heading">Warranty Summary</div>
+      <div class="warranty-cards">
+        <div class="warranty-card">
+          <div class="w-card-yr">30 Years</div>
+          <div class="w-card-sub">12 Yrs Product</div>
+          <div class="w-card-lbl">PV Modules Performance</div>
+        </div>
+        <div class="warranty-card">
+          <div class="w-card-yr">10 Years</div>
+          <div class="w-card-sub">OEM Warranty</div>
+          <div class="w-card-lbl">On-Grid Inverter</div>
+        </div>
+        <div class="warranty-card">
+          <div class="w-card-yr">3 Years</div>
+          <div class="w-card-sub">Protection</div>
+          <div class="w-card-lbl">MCB (ACDB / DCDB)</div>
+        </div>
+        <div class="warranty-card">
+          <div class="w-card-yr">5 Years</div>
+          <div class="w-card-sub">Structural Care</div>
+          <div class="w-card-lbl">Mounting &amp; Workmanship</div>
         </div>
       </div>
 
-      <div class="p7-contact-card">
-        <div class="p7-icon-badge">
-          <svg class="p7-icon" viewBox="0 0 24 24" fill="none" stroke="#f5b82e" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="12" r="9.5" />
-            <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
-            <line x1="2.5" y1="12" x2="21.5" y2="12" />
-          </svg>
+      <div class="sec-bar-heading">Terms &amp; Conditions</div>
+      <div class="terms-card">
+        <ul class="terms-list">
+          <li><span class="terms-num-badge">1</span><span>This quotation is valid for <b>[15] days</b> from the date of
+              issue.</span></li>
+          <li><span class="terms-num-badge">2</span><span>Prices are in INR and include GST as shown. Any change in GST
+              rate will apply as per law.</span></li>
+          <li><span class="terms-num-badge">3</span><span>Net-metering and DISCOM charges are payable at actuals as per
+              the electricity provider.</span></li>
+          <li><span class="terms-num-badge">4</span><span>Subsidy, if applicable, is subject to government policy and
+              approval. Sunfusion will assist with the application process.</span></li>
+          <li><span class="terms-num-badge">5</span><span>Timelines depend on portal / DISCOM approvals and site
+              readiness, and may change due to factors beyond our control.</span></li>
+          <li><span class="terms-num-badge">6</span><span>Customer to provide shadow-free roof access, water, and
+              electricity during installation.</span></li>
+          <li><span class="terms-num-badge">7</span><span>Product warranties are provided by the respective
+              manufacturers. Warranty does not cover damage from misuse, unauthorised changes, or natural
+              calamities.</span></li>
+        </ul>
+      </div>
+
+      <div class="sec-bar-heading">Acceptance &amp; Sign-Off</div>
+      <div class="accept-grid">
+        <div class="accept-box">
+          <div class="accept-title">For SUNFUSION</div>
+          <div class="accept-line">Signature: _____________________</div>
+          <div class="accept-line">Name: _________________________</div>
+          <div class="accept-line">Date: _________________________</div>
         </div>
-        <div>
-          <div class="p7-c-lbl">Website</div>
-          <div class="p7-c-val">www.sunnfusion.in</div>
+        <div class="accept-box">
+          <div class="accept-title">Customer Acceptance</div>
+          <div class="accept-line">Signature: _____________________</div>
+          <div class="accept-line">Name: _________________________</div>
+          <div class="accept-line">Date: _________________________</div>
         </div>
       </div>
-    </div>
 
-    <div class="p7-cta-box">
-      <div class="p7-cta-title">Ready to switch to solar?</div>
-      <div class="p7-cta-sub">Call us today for a free site survey &amp; customized engineering assessment</div>
-      <div class="p7-cta-phone-pill">+91 8200802153</div>
-    </div>
+      <div class="inner-footer">
+        <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+        <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+        <span class="footer-page-pill">Page 6 of 7</span>
+      </div>
+    </section>
 
-    <div class="p7-brand-card">
-      <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="p7-logo-big" />
-      <div class="p7-tagline">Green Energy. Greater Tomorrow.</div>
-      <div class="p7-thanks">Thank you for choosing Sunfusion as your trusted Solar EPC partner.</div>
-    </div>
+    <!-- ==================== PAGE 7: CONTACT US ==================== -->
+    <section class="page inner-page">
+      <div class="inner-top-accent"></div>
+      <div class="inner-top-meta">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="inner-logo" />
+        <div class="inner-qno-pill">Quotation No.: <%= c.quotationNo %> &nbsp;|&nbsp; <%= c.sizeKwLabel %> On-Grid Solar
+        </div>
+      </div>
+      <div class="inner-banner">
+        <div class="inner-banner-left">
+          <div class="inner-banner-kicker">06 · Connect With Us</div>
+          <div class="inner-banner-title">For Further Queries <span>Contact Us</span></div>
+        </div>
+        <div class="inner-banner-badge">Support Desk</div>
+      </div>
 
-    <div class="inner-footer">
-      <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
-      <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
-      <span class="footer-page-pill">Page 7 of 7</span>
-    </div>
-  </section>
+      <div class="p7-contact-grid">
+        <div class="p7-contact-card">
+          <div class="p7-icon-badge">
+            <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+            </svg>
+          </div>
+          <div>
+            <div class="p7-c-lbl">Service Locations</div>
+            <div class="p7-c-val">Surat / Vyara / Bharuch / Ankleshwar</div>
+          </div>
+        </div>
+
+        <div class="p7-contact-card">
+          <div class="p7-icon-badge">
+            <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="p7-c-lbl">Contact Numbers</div>
+            <div class="p7-c-val">+91 8200802153 &nbsp;|&nbsp; +91 6353950719</div>
+          </div>
+        </div>
+
+        <div class="p7-contact-card">
+          <div class="p7-icon-badge">
+            <svg class="p7-icon" viewBox="0 0 24 24" fill="#f5b82e" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="p7-c-lbl">Email Us</div>
+            <div class="p7-c-val">sunfusion17@gmail.com</div>
+          </div>
+        </div>
+
+        <div class="p7-contact-card">
+          <div class="p7-icon-badge">
+            <svg class="p7-icon" viewBox="0 0 24 24" fill="none" stroke="#f5b82e" stroke-width="2"
+              xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="9.5" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
+              <line x1="2.5" y1="12" x2="21.5" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <div class="p7-c-lbl">Website</div>
+            <div class="p7-c-val">www.sunnfusion.in</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p7-cta-box">
+        <div class="p7-cta-title">Ready to switch to solar?</div>
+        <div class="p7-cta-sub">Call us today for a free site survey &amp; customized engineering assessment</div>
+        <div class="p7-cta-phone-pill">+91 8200802153</div>
+      </div>
+
+      <div class="p7-brand-card">
+        <img src="<%= vm.logoSrc %>" alt="Sunfusion Logo" class="p7-logo-big" />
+        <div class="p7-tagline">Green Energy. Greater Tomorrow.</div>
+        <div class="p7-thanks">Thank you for choosing Sunfusion as your trusted Solar EPC partner.</div>
+      </div>
+
+      <div class="inner-footer">
+        <span>SUNFUSION &nbsp;|&nbsp; Green Energy. Greater Tomorrow.</span>
+        <span>+91 8200802153 &nbsp;|&nbsp; sunfusion17@gmail.com</span>
+        <span class="footer-page-pill">Page 7 of 7</span>
+      </div>
+    </section>
 </body>
 
 </html>
