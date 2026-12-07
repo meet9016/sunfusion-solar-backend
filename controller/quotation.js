@@ -67,6 +67,7 @@ const buildQuotationViewModel = ({
   lead,
   basePath,
   brochureLogoBase64,
+  brochureLogoDataUri,
   brochureHouseBase64,
   brochureHouseDataUri,
   commercialHeroDataUri,
@@ -106,9 +107,11 @@ const buildQuotationViewModel = ({
 
   const getRowNum = (keywords, excludeKeywords = []) => cleanNumber(getRowStr(keywords, excludeKeywords));
 
-  const logoSrc = brochureLogoBase64
-    ? `data:image/jpeg;base64,${brochureLogoBase64}`
-    : `${basePath}/pdfs/brochure/sunfusion-logo.jpg`;
+  const logoSrc = brochureLogoDataUri
+    ? brochureLogoDataUri
+    : brochureLogoBase64
+      ? `data:image/png;base64,${brochureLogoBase64}`
+      : `${basePath}/pdfs/sunfusion-logo.png`;
   const houseSrc = brochureHouseDataUri
     ? brochureHouseDataUri
     : brochureHouseBase64
@@ -126,7 +129,30 @@ const buildQuotationViewModel = ({
   const customerContact = safeLead.contact || '';
   const quotationDateStr = formatQuotationDate(safeQuotation.date || safeQuotation.createdAt || new Date());
 
-  const rawSize = getRowStr(['size kw', 'system capacity', 'size', 'capacity']) || (safeLead.kwRequirement ? String(safeLead.kwRequirement).trim() : '');
+  const rawModuleProduct = safeQuotation.solarModule || getRowStr(['solar module product', 'solar module', 'module product']);
+  let wattVal = getRowNum(['module w', 'wp', 'watt']);
+  if (!wattVal && rawModuleProduct) {
+    const mParts = rawModuleProduct.split(/[|·]/).map((s) => s.trim());
+    if (mParts.length > 2) {
+      wattVal = cleanNumber(mParts[2]);
+    }
+  }
+  const explicitPanelCount = getRowNum([
+    'number of panel',
+    'number of panels',
+    'no. of panel',
+    'no of panel',
+    'no. of panels',
+    'panel count',
+    'panel qty',
+    'panel quantity'
+  ]);
+
+  const rawSizeFromRow = getRowStr(['size kw', 'system capacity', 'size', 'capacity']);
+  const calculatedSizeKw = (explicitPanelCount > 0 && wattVal > 0)
+    ? Math.round(((explicitPanelCount * wattVal) / 1000) * 1000) / 1000
+    : 0;
+  const rawSize = rawSizeFromRow || (calculatedSizeKw > 0 ? String(calculatedSizeKw) : '') || (safeLead.kwRequirement ? String(safeLead.kwRequirement).trim() : '');
   const sizeKw = cleanNumber(rawSize);
   const systemCapacityDisplay = sizeKw > 0
     ? (/[a-zA-Z]/.test(rawSize) ? rawSize : `${sizeKw} kW`)
@@ -144,15 +170,9 @@ const buildQuotationViewModel = ({
     suitableFor = 'Industrial';
   }
 
-  const rawModuleProduct = safeQuotation.solarModule || getRowStr(['solar module product', 'solar module', 'module product']);
-  let wattVal = getRowNum(['module w', 'wp', 'watt']);
-  if (!wattVal && rawModuleProduct) {
-    const mParts = rawModuleProduct.split(/[|·]/).map((s) => s.trim());
-    if (mParts.length > 2) {
-      wattVal = cleanNumber(mParts[2]);
-    }
-  }
-  const totalPanels = (sizeKw > 0 && wattVal > 0) ? Math.round((sizeKw * 1000) / wattVal) : 0;
+  const totalPanels = explicitPanelCount > 0
+    ? Math.round(explicitPanelCount)
+    : ((sizeKw > 0 && wattVal > 0) ? Math.round((sizeKw * 1000) / wattVal) : 0);
 
   const roofVal = getRowStr(['roof type', 'roof']) || 'Flat Roof';
   const panelAreaNum = sizeKw > 0 ? Math.round(sizeKw * (roofVal.toLowerCase().includes('tin') ? 90 : 100)) : 0;
@@ -609,7 +629,8 @@ const generatePdfBuffer = async (quotation, lead) => {
 
     const qrBase64 = readAssetBase64('../pdfs/qr.png');
     const logoBase64 = readAssetBase64('../pdfs/sms.png');
-    const brochureLogoBase64 = readAssetBase64('../pdfs/brochure/sunfusion-logo.jpg');
+    const brochureLogoDataUri = readAssetDataUri('../pdfs/sunfusion-logo.png');
+    const brochureLogoBase64 = readAssetBase64('../pdfs/sunfusion-logo.png');
     const brochureHeroFile = fs.existsSync(path.join(__dirname, '../pdfs/brochure/solar-hero.png'))
       ? '../pdfs/brochure/solar-hero.png'
       : fs.existsSync(path.join(__dirname, '../pdfs/brochure/solar-hero.jpg'))
@@ -636,6 +657,7 @@ const generatePdfBuffer = async (quotation, lead) => {
       lead: mergedLead,
       basePath,
       brochureLogoBase64,
+      brochureLogoDataUri,
       brochureHouseBase64,
       brochureHouseDataUri,
       commercialHeroDataUri,
