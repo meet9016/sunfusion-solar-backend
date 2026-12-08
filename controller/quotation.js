@@ -80,27 +80,31 @@ const buildQuotationViewModel = ({
   const rows = Array.isArray(safeQuotation.rows) ? safeQuotation.rows : [];
 
   const getRowStr = (keywords, excludeKeywords = []) => {
+    const hasNonEmptyValue = (row) =>
+      row &&
+      Array.isArray(row.values) &&
+      row.values.some((v) => v !== undefined && v !== null && String(v).trim() !== '');
+
+    const extractValue = (row) => {
+      const val = row.values.find((v) => v !== undefined && v !== null && String(v).trim() !== '');
+      return val !== undefined ? String(val).trim() : '';
+    };
+
     for (const kw of keywords) {
       const exact = rows.find((r) => {
         const t = (r && r.title ? r.title : '').toLowerCase().trim();
         const hasEx = excludeKeywords.some((ex) => t.includes(ex));
-        return t === kw && !hasEx;
+        return t === kw && !hasEx && hasNonEmptyValue(r);
       });
-      if (exact && Array.isArray(exact.values)) {
-        const val = exact.values.find((v) => v !== undefined && v !== null && String(v).trim() !== '');
-        if (val !== undefined) return String(val).trim();
-      }
+      if (exact) return extractValue(exact);
     }
     for (const kw of keywords) {
       const partial = rows.find((r) => {
         const t = (r && r.title ? r.title : '').toLowerCase().trim();
         const hasEx = excludeKeywords.some((ex) => t.includes(ex));
-        return t.includes(kw) && !hasEx;
+        return t.includes(kw) && !hasEx && hasNonEmptyValue(r);
       });
-      if (partial && Array.isArray(partial.values)) {
-        const val = partial.values.find((v) => v !== undefined && v !== null && String(v).trim() !== '');
-        if (val !== undefined) return String(val).trim();
-      }
+      if (partial) return extractValue(partial);
     }
     return '';
   };
@@ -252,11 +256,16 @@ const buildQuotationViewModel = ({
   const grossAmt = getRowNum(['gross', 'customer payable']);
   const centralSubAmt = getRowNum(['central', 'cen', 'subsidy'], ['gujarat', 'gujrat', 'guj', 'net', 'less']);
   const gujaratSubAmt = getRowNum(['gujarat', 'gujrat', 'guj']);
-  const totalSubsidyAmt = centralSubAmt + gujaratSubAmt;
   const netPayableRowAmt = getRowNum(['net payable', 'effective price']);
-  const totalProjectCostAmt = grossAmt > 0
-    ? Math.max(0, grossAmt - totalSubsidyAmt)
-    : netPayableRowAmt;
+  const explicitSubsidyAmt = centralSubAmt + gujaratSubAmt;
+  const totalSubsidyAmt = explicitSubsidyAmt > 0
+    ? explicitSubsidyAmt
+    : (grossAmt > 0 && netPayableRowAmt > 0 && netPayableRowAmt < grossAmt
+      ? grossAmt - netPayableRowAmt
+      : 0);
+  const totalProjectCostAmt = netPayableRowAmt > 0
+    ? netPayableRowAmt
+    : Math.max(0, grossAmt - totalSubsidyAmt);
 
   const formatINR = (num) => (num > 0 ? `₹ ${Math.round(num).toLocaleString('en-IN')}` : '₹');
   const formatPlainINR = (num) => (num > 0 ? Math.round(num).toLocaleString('en-IN') : '0');
@@ -281,10 +290,18 @@ const buildQuotationViewModel = ({
   const moduleTech = modSpec && !/^\d/.test(modSpec) ? modSpec.replace(/\s*\(\d+\s*wp\)/i, '').trim() : 'TOPCON';
   const yearlyGenUnits = sizeKw > 0 ? Math.round(sizeKw * 4 * 365) : 0;
   const annualSavingsAmt = yearlyGenUnits > 0 ? Math.round(yearlyGenUnits * rateVal) : 0;
-  const paybackYears = (totalProjectCostAmt > 0 && annualSavingsAmt > 0)
+  const explicitPaybackStr = getRowStr(['payback year', 'payback period', 'payback']);
+  const explicitPaybackNum = cleanNumber(explicitPaybackStr);
+  const calculatedPaybackYears = (totalProjectCostAmt > 0 && annualSavingsAmt > 0)
     ? (totalProjectCostAmt / annualSavingsAmt).toFixed(1)
     : '';
-  const paybackSummary = paybackYears ? `~${paybackYears} Years` : '~2 to 4 Years';
+  const paybackYears = explicitPaybackNum > 0
+    ? explicitPaybackNum.toFixed(1)
+    : calculatedPaybackYears;
+  const paybackUnit = Number(paybackYears) === 1 ? 'Year' : 'Years';
+  const paybackSummary = explicitPaybackStr
+    ? (/[a-zA-Z]/.test(explicitPaybackStr) ? explicitPaybackStr : `${paybackYears} ${paybackUnit}`)
+    : (paybackYears ? `${paybackYears} ${paybackUnit}` : '~2 to 4 Years');
   const perKwRateAmt = (grossAmt > 0 && sizeKw > 0) ? Math.round(grossAmt / sizeKw) : 0;
 
   const splitCableBrandSpec = (val, defaultBrand, defaultSpec) => {
@@ -460,6 +477,8 @@ const buildQuotationViewModel = ({
     subTotalDisplay: formatINR(grossAmt),
     subsidyDisplay: formatINR(totalSubsidyAmt),
     totalProjectCostDisplay: formatINR(totalProjectCostAmt),
+    paybackYears,
+    paybackSummary,
     staticSpecItems: Array.isArray(staticSpecItems) ? staticSpecItems : [],
     commercial,
   };
