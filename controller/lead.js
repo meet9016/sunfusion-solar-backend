@@ -21,6 +21,35 @@ const sanitizeObjectId = (id) => {
   return id;
 };
 
+const escapeSearchRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const buildLeadSearchCondition = (rawSearch) => {
+  const trimmed = String(rawSearch || "").trim();
+  if (!trimmed) return null;
+
+  const regex = new RegExp(escapeSearchRegex(trimmed), "i");
+  const orConditions = [
+    { fullName: regex },
+    { contact: regex },
+    { phone: regex },
+    { email: regex },
+    { kwRequirement: regex },
+    { discomName: regex },
+    { address: regex },
+  ];
+
+  // Also match stripped digits (handles spaces, +91, hyphens when searching mobile numbers)
+  const digitsOnly = trimmed.replace(/\D/g, "");
+  if (digitsOnly.length >= 3) {
+    const cleanDigits = digitsOnly.length > 10 ? digitsOnly.slice(-10) : digitsOnly;
+    const digitRegex = new RegExp(escapeSearchRegex(cleanDigits), "i");
+    orConditions.push({ contact: digitRegex });
+    orConditions.push({ phone: digitRegex });
+  }
+
+  return { $or: orConditions };
+};
+
 exports.createLead = async (req, res) => {
   let leadData = {};
   try {
@@ -141,17 +170,8 @@ exports.fetchAllLeads = async (req, res) => {
        SEARCH (TEXT) - using text index for better performance
     ====================== */
     if (search) {
-      const regex = new RegExp(search, 'i');
-      andConditions.push({
-        $or: [
-          { fullName: regex },
-          { email: regex },
-          { contact: regex },
-          { phone: regex },
-          { discomName: regex },
-          { address: regex }
-        ]
-      });
+      const searchCond = buildLeadSearchCondition(search);
+      if (searchCond) andConditions.push(searchCond);
     }
 
     /* =====================
@@ -679,15 +699,8 @@ exports.fetchLeadsForKanban = async (req, res) => {
 
     // 🔥 SEARCH FILTER
     if (search) {
-      conditions.push({
-        $or: [
-          { fullName: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
-          { phone: { $regex: search, $options: "i" } },
-          { kwRequirement: { $regex: search, $options: "i" } },
-          { discomName: { $regex: search, $options: "i" } },
-        ]
-      });
+      const searchCond = buildLeadSearchCondition(search);
+      if (searchCond) conditions.push(searchCond);
     }
 
     if (conditions.length > 0) {
@@ -811,14 +824,8 @@ exports.fetchKanbanLeadsByStatus = async (req, res) => {
     }
 
     if (search) {
-      conditions.push({
-        $or: [
-          { fullName: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
-          { phone: { $regex: search, $options: "i" } },
-          { kwRequirement: { $regex: search, $options: "i" } },
-        ]
-      });
+      const searchCond = buildLeadSearchCondition(search);
+      if (searchCond) conditions.push(searchCond);
     }
 
     if (conditions.length > 0) {
@@ -959,15 +966,8 @@ exports.getKanbanCounts = async (req, res) => {
 
     // 🔥 SEARCH FILTER
     if (search) {
-      conditions.push({
-        $or: [
-          { fullName: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
-          { phone: { $regex: search, $options: "i" } },
-          { kwRequirement: { $regex: search, $options: "i" } },
-          { discomName: { $regex: search, $options: "i" } },
-        ]
-      });
+      const searchCond = buildLeadSearchCondition(search);
+      if (searchCond) conditions.push(searchCond);
     }
 
     if (conditions.length > 0) {
@@ -1071,15 +1071,8 @@ exports.getLeadCountSummary = async (req, res) => {
 
     // 🔥 SEARCH FILTER
     if (search) {
-      conditions.push({
-        $or: [
-          { fullName: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
-          { phone: { $regex: search, $options: "i" } },
-          { kwRequirement: { $regex: search, $options: "i" } },
-          { discomName: { $regex: search, $options: "i" } },
-        ]
-      });
+      const searchCond = buildLeadSearchCondition(search);
+      if (searchCond) conditions.push(searchCond);
     }
 
     if (conditions.length > 0) {
@@ -1496,15 +1489,8 @@ exports.getWonLeads = async (req, res) => {
 
     // 🔥 SEARCH FILTER
     if (search) {
-      andConditions.push({
-        $or: [
-          { fullName: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
-          { phone: { $regex: search, $options: "i" } },
-          { kwRequirement: { $regex: search, $options: "i" } },
-          { discomName: { $regex: search, $options: "i" } },
-        ]
-      });
+      const searchCond = buildLeadSearchCondition(search);
+      if (searchCond) andConditions.push(searchCond);
     }
 
     if (andConditions.length > 0) {
@@ -1620,15 +1606,8 @@ exports.getLostLeads = async (req, res) => {
 
     // 🔥 SEARCH FILTER
     if (search) {
-      andConditions.push({
-        $or: [
-          { fullName: { $regex: search, $options: "i" } },
-          { email: { $regex: search, $options: "i" } },
-          { phone: { $regex: search, $options: "i" } },
-          { kwRequirement: { $regex: search, $options: "i" } },
-          { discomName: { $regex: search, $options: "i" } },
-        ]
-      });
+      const searchCond = buildLeadSearchCondition(search);
+      if (searchCond) andConditions.push(searchCond);
     }
 
     if (andConditions.length > 0) {
