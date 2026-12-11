@@ -19,6 +19,10 @@ router.get("/ping", metaController.pingTest);
 // Sheet Lead Handler (Direct JSON posting)
 router.post("/sheet-lead", metaController.handleSheetLead);
 
+// Manual Google Sheet CSV Sync Trigger
+router.get("/sync-sheet", metaController.syncGoogleSheet);
+router.post("/sync-sheet", metaController.syncGoogleSheet);
+
 router.post("/wp-lead", metaController.createWhatsappLead);
 
 

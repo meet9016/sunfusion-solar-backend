@@ -3,6 +3,10 @@ const Lead = require("../model/lead");
 const LeadStatus = require("../model/leadStatus");
 const LeadSource = require("../model/leadSources");
 const Staff = require("../model/staff");
+const User = require("../model/user");
+const Role = require("../model/role");
+const City = require("../model/city");
+const Notification = require("../model/notification");
 const LeadLabel = require("../model/leadLabel");
 const { incrementCount } = require("../utils/leadCountHelper");
 
@@ -169,120 +173,372 @@ exports.pingTest = (req, res) => {
   });
 };
 
-// POST /v1/api/meta/sheet-lead
-exports.handleSheetLead = async (req, res) => {
-  try {
-    const data = req.body;
-    console.log("Sheet Lead Data received:", data);
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    // 1. Get Lead Status
-    // Try to match lead_status from sheet, fallback to "New Lead" or first status
-    let status;
-    const sheetStatus = data.lead_status || data.status;
-    if (sheetStatus) {
-      status = await LeadStatus.findOne({ name: { $regex: new RegExp(`^${sheetStatus}$`, 'i') } });
+const processSingleSheetLead = async (rawData = {}) => {
+  // Normalize keys (trim whitespace, lowercase snake_case lookup helper)
+  const data = {};
+  Object.keys(rawData || {}).forEach((k) => {
+    const cleanKey = String(k).trim();
+    data[cleanKey] = rawData[k];
+    data[cleanKey.toLowerCase()] = rawData[k];
+  });
+
+  const getField = (...keys) => {
+    for (const k of keys) {
+      const val = data[k] ?? data[k.toLowerCase()];
+      if (val !== undefined && val !== null && String(val).trim() !== "") {
+        return String(val).trim();
+      }
     }
-    if (!status) status = await LeadStatus.findOne({ name: { $regex: /New Lead|New|Pending/i } });
-    if (!status) status = await LeadStatus.findOne().sort({ order: 1 });
+    return "";
+  };
 
-    // 2. Get Lead Source
-    // Use platform from sheet, map ig/fb to full names, and create if doesn't exist
-    let platform = data.platform || "";
-    if (platform.toLowerCase() === "ig") platform = "Instagram";
-    else if (platform.toLowerCase() === "fb") platform = "Facebook";
+  // 1. Resolve Lead Status ("CREATED" from Meta Sheets falls back to "New Lead")
+  let status = null;
+  const rawStatus = getField("lead_status", "status");
+  if (rawStatus && !/^(created|new)$/i.test(rawStatus)) {
+    status = await LeadStatus.findOne({
+      name: { $regex: new RegExp(`^${escapeRegex(rawStatus)}$`, "i") },
+    });
+  }
+  if (!status) status = await LeadStatus.findOne({ name: { $regex: /^new lead$/i } });
+  if (!status) status = await LeadStatus.findOne({ name: { $regex: /new|pending/i } });
+  if (!status) status = await LeadStatus.findOne().sort({ order: 1 });
 
-    let source;
-    if (platform) {
-      source = await LeadSource.findOne({ name: { $regex: new RegExp(`^${platform}$`, 'i') } });
-      
-      // If platform is provided but not found in DB, create it automatically
-      if (!source) {
-        const lastSource = await LeadSource.findOne().sort({ order: -1 });
-        const nextOrder = lastSource ? (lastSource.order || 0) + 1 : 1;
-        source = await LeadSource.create({ 
-          name: platform.charAt(0).toUpperCase() + platform.slice(1).toLowerCase(), 
-          order: nextOrder 
+  // 2. Resolve Lead Source from `platform` (ig -> Instagram, fb -> Facebook, else Meta/Sheet)
+  let platform = getField("platform");
+  if (platform.toLowerCase() === "ig" || platform.toLowerCase().includes("insta")) {
+    platform = "Instagram";
+  } else if (platform.toLowerCase() === "fb" || platform.toLowerCase().includes("face")) {
+    platform = "Facebook";
+  }
+
+  let source = null;
+  if (platform) {
+    source = await LeadSource.findOne({
+      name: { $regex: new RegExp(`^${escapeRegex(platform)}$`, "i") },
+    });
+    if (!source) {
+      const lastSource = await LeadSource.findOne().sort({ order: -1 });
+      const nextOrder = lastSource && typeof lastSource.order === "number" ? lastSource.order + 1 : 1;
+      source = await LeadSource.create({
+        name: platform.charAt(0).toUpperCase() + platform.slice(1).toLowerCase(),
+        order: nextOrder,
+      });
+    }
+  }
+  if (!source) source = await LeadSource.findOne({ name: { $regex: /Meta|Facebook|Instagram|Sheet/i } });
+  if (!source) source = await LeadSource.findOne().sort({ order: 1 });
+
+  // 3. Resolve City ID from `in_which_city_do_you_want_to_install_the_solar_system?` or `city`
+  const installCityRaw = getField(
+    "in_which_city_do_you_want_to_install_the_solar_system?",
+    "in_which_city_do_you_want_to_install_the_solar_system"
+  );
+  const metaCityRaw = getField("city");
+  const rawCityCandidate = installCityRaw || metaCityRaw;
+
+  let resolvedCityId = "";
+  if (rawCityCandidate) {
+    let cityDoc = await City.findOne({
+      cityName: { $regex: new RegExp(`^${escapeRegex(rawCityCandidate)}$`, "i") },
+      status: "active",
+    });
+
+    if (!cityDoc) {
+      const allCities = await City.find({ status: "active" }).lean();
+      const candLower = rawCityCandidate.toLowerCase();
+      cityDoc = allCities.find(
+        (c) =>
+          c.cityName &&
+          (candLower.includes(c.cityName.toLowerCase()) ||
+            c.cityName.toLowerCase().includes(candLower))
+      );
+    }
+
+    if (cityDoc) {
+      resolvedCityId = String(cityDoc._id);
+    }
+  }
+
+  // 4. Resolve default Assignee from User collection (matching Lead.assignedTo ref: "User")
+  let assignee = null;
+  const configuredAssigneeId = (process.env.META_DEFAULT_ASSIGNEE_ID || "").trim();
+  if (configuredAssigneeId) {
+    assignee = await User.findById(configuredAssigneeId).catch(() => null);
+  }
+  if (!assignee) {
+    const salesOrAdminRoles = await Role.find({
+      roleName: { $regex: /sales|admin/i },
+    })
+      .select("_id roleName")
+      .lean();
+    const roleIds = salesOrAdminRoles.map((r) => String(r._id));
+    if (roleIds.length > 0) {
+      assignee = await User.findOne({
+        status: "active",
+        department: { $in: roleIds },
+      }).sort({ createdAt: 1 });
+    }
+  }
+  if (!assignee) {
+    assignee = await User.findOne({ status: "active" }).sort({ createdAt: 1 });
+  }
+
+  if (!status) {
+    throw new Error("No LeadStatus found in DB. Please create a Lead Status first.");
+  }
+
+  // 5. Extract & normalize fields matching LeadSchema
+  const leadId = getField("id", "metaLeadId") || `SL_${Date.now()}`;
+  const fullName = getField("full_name", "fullName", "clientName", "name") || "Sheet Lead";
+  const email = getField("email").toLowerCase();
+
+  // Handle formats like "p:+919876543210" or "+91 98765 43210" -> 10-digit contact
+  const rawPhone = getField("phone_number", "phone", "mobile", "contact");
+  const phoneDigits = rawPhone.replace(/\D/g, "");
+  const contact = phoneDigits.length >= 10 ? phoneDigits.slice(-10) : phoneDigits;
+
+  // Skip Meta's dummy test lead placeholder rows (e.g. "<test lead: dummy data for full_name>")
+  if (
+    fullName.toLowerCase().includes("<test lead: dummy data") ||
+    rawPhone.toLowerCase().includes("<test lead: dummy data")
+  ) {
+    console.log("⏭️ [SHEET-LEAD] Skipping Meta dummy test lead row:", leadId);
+    return {
+      success: true,
+      skippedDummy: true,
+      message: "Skipped Meta dummy test row",
+    };
+  }
+
+  // Map `how_much_solar_capacity_do_you_want_to_install?` -> clean `kwRequirement`
+  const rawKw = getField(
+    "how_much_solar_capacity_do_you_want_to_install?",
+    "how_much_solar_capacity_do_you_want_to_install",
+    "kw_requirement",
+    "kwRequirement"
+  );
+  const kwCleaned = rawKw
+    ? rawKw
+        .replace(/_/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/(\d+(?:\.\d+)?)\s*kw\b/gi, "$1 kW")
+        .trim()
+    : "";
+
+  // Build informative Note from Meta campaign/form/custom fields
+  const noteParts = [];
+  const customNote = getField("note");
+  if (customNote) noteParts.push(customNote);
+  if (installCityRaw && metaCityRaw && installCityRaw.toLowerCase() !== metaCityRaw.toLowerCase()) {
+    noteParts.push(`Install City: ${installCityRaw} | Profile City: ${metaCityRaw}`);
+  } else if (rawCityCandidate && !resolvedCityId) {
+    noteParts.push(`City: ${rawCityCandidate}`);
+  }
+  const campaignName = getField("campaign_name");
+  const adsetName = getField("adset_name");
+  const adName = getField("ad_name");
+  const formName = getField("form_name");
+  const isOrganic = getField("is_organic");
+  const createdTime = getField("created_time");
+  if (campaignName) noteParts.push(`Campaign: ${campaignName}`);
+  if (adsetName) noteParts.push(`AdSet: ${adsetName}`);
+  if (adName) noteParts.push(`Ad: ${adName}`);
+  if (formName) noteParts.push(`Form: ${formName}`);
+  if (platform) noteParts.push(`Platform: ${platform}`);
+  if (isOrganic) noteParts.push(`Organic: ${isOrganic}`);
+  if (createdTime) noteParts.push(`Meta Time: ${createdTime}`);
+
+  // 6. Duplicate check by metaLeadId
+  const existingByMetaId = await Lead.findOne({ metaLeadId: leadId });
+  if (existingByMetaId) {
+    console.log("⚠️ [SHEET-LEAD] Lead already exists (metaLeadId):", leadId);
+    return {
+      success: true,
+      duplicate: true,
+      message: "Lead already exists",
+      leadId: existingByMetaId._id,
+    };
+  }
+
+  // 7. Duplicate check by 10-digit contact number
+  if (contact && contact.length === 10) {
+    const existingByContact = await Lead.findOne({
+      contact: { $regex: new RegExp(contact + "$") },
+    });
+    if (existingByContact) {
+      if (!existingByContact.metaLeadId) {
+        existingByContact.metaLeadId = leadId;
+      }
+      existingByContact.metaRawData = rawData;
+      existingByContact.activities.push({
+        message: `Re-submitted via Google Sheet (${source?.name || "Meta"}) [ID: ${leadId}]`,
+        by: assignee?._id,
+        date: new Date(),
+      });
+      if (noteParts.length > 0) {
+        existingByContact.note = existingByContact.note
+          ? `${existingByContact.note} | [Sheet Re-Inquiry]: ${noteParts.join(" | ")}`
+          : noteParts.join(" | ");
+      }
+      await existingByContact.save();
+      console.log("🔄 [SHEET-LEAD] Existing contact updated:", existingByContact._id);
+      return {
+        success: true,
+        duplicate: true,
+        updatedExisting: true,
+        message: "Lead already exists (activity updated)",
+        leadId: existingByContact._id,
+      };
+    }
+  }
+
+  // 8. Create Lead matching exact LeadSchema
+  const accountData = {
+    fullName,
+    contact,
+    email: email || undefined,
+    kwRequirement: kwCleaned || undefined,
+    address: rawCityCandidate || undefined,
+    city: resolvedCityId || rawCityCandidate || undefined,
+    leadStatus: status._id,
+    leadrefrance: source ? String(source._id) : undefined,
+    assignedTo: assignee ? assignee._id : undefined,
+    createdBy: assignee ? assignee._id : undefined,
+    metaLeadId: leadId,
+    metaRawData: rawData,
+    isActive: true,
+    note: noteParts.join(" | ") || `Imported from Sheet at ${new Date().toISOString()}`,
+    activities: [
+      {
+        message: `New Lead imported from Google Sheet (${source?.name || "Meta"})`,
+        by: assignee ? assignee._id : undefined,
+        date: new Date(),
+      },
+    ],
+  };
+
+  const newLead = await Lead.create(accountData);
+
+  await incrementCount({
+    statusId: newLead.leadStatus,
+    sourceId: source ? source._id : undefined,
+  });
+
+  if (assignee?._id) {
+    try {
+      await Notification.create({
+        recipient: assignee._id,
+        title: "New Sheet Lead Received",
+        message: `${newLead.fullName}${newLead.contact ? ` (${newLead.contact})` : ""} from ${source?.name || "Google Sheet"}`,
+        type: "lead",
+        relatedId: newLead._id,
+        isRead: false,
+      });
+    } catch (notifErr) {
+      console.warn("[SHEET-LEAD] Notification skipped:", notifErr.message);
+    }
+  }
+
+  console.log("✅ Sheet Lead Saved:", newLead._id, newLead.fullName);
+  return {
+    success: true,
+    created: true,
+    leadId: newLead._id,
+  };
+};
+
+exports.processSingleSheetLead = processSingleSheetLead;
+
+// GET or POST /v1/api/meta/sync-sheet - Syncs leads directly from configured Google Sheet CSV URL
+exports.syncGoogleSheet = async (req, res) => {
+  try {
+    const configuredSecret = (process.env.SHEET_WEBHOOK_SECRET || "").trim();
+    if (configuredSecret) {
+      const incomingSecret =
+        req.headers["x-sheet-secret"] || req.query.secret || req.body?.secret || "";
+      if (incomingSecret !== configuredSecret) {
+        return res.status(403).json({
+          success: false,
+          error: "Invalid sheet webhook secret",
         });
-        console.log(`Created new Lead Source: ${source.name}`);
       }
     }
 
-    // Fallback if no platform was provided or found/created
-    if (!source) source = await LeadSource.findOne({ name: { $regex: /Meta|Facebook|Instagram|Sheet/i } });
-    if (!source) source = await LeadSource.findOne().sort({ order: 1 });
-
-    // 3. Get default Staff to assign
-    let staff = await Staff.findOne({ status: "active" });
-
-    if (!status || !source || !staff) {
-      console.error("❌ [SHEET-LEAD] Missing metadata (Status, Source, or Staff) in DB.");
-      return res.status(400).json({
-        error: "Missing required Lead metadata (Status, Source, or Staff in DB)"
-      });
-    }
-
-    const leadId = data.id || data.metaLeadId || ("SL_" + Date.now());
-
-    // Map phone, removing any non-numeric chars (handles "p:9328268532")
-    let contact = (data.phone || data.phone_number || data.mobile || data.contact || "0000000000").toString().replace(/\D/g, "");
-    if (contact.length === 10) contact = "91" + contact;
-
-    // Build Note from custom fields
-    let noteParts = [];
-    if (data.note) noteParts.push(data.note);
-    if (data["are_you_an_exporter?"]) noteParts.push(`Exporter: ${data["are_you_an_exporter?"]}`);
-    if (data["looking_for_government_benefits?_"]) noteParts.push(`Gov Benefits: ${data["looking_for_government_benefits?_"]}`);
-    if (data.form_name) noteParts.push(`Form: ${data.form_name}`);
-    if (data.campaign_name) noteParts.push(`Campaign: ${data.campaign_name}`);
-    
-    const accountData = {
-      fullName: data.full_name || data.fullName || data.clientName || data.name || "Sheet Lead",
-      contact: contact,
-      email: data.email || "",
-      companyName: data.company_name || data.companyName || data.form_name || data.campaign_name || "Sheet/Meta Lead",
-      address: data.city || data.address || "Sheet Entry",
-      leadStatus: status._id,
-      leadSource: source._id,
-      assignedTo: staff._id,
-      metaLeadId: leadId,
-      metaRawData: data,
-      priority: data.priority || "medium",
-      isActive: true,
-      note: noteParts.join(" | ") || `Imported from Sheet at ${new Date().toISOString()}`
-    };
-
-    console.log("Creating lead with data:", accountData);
-
-    // duplicate check by metaLeadId
-    const existingLead = await Lead.findOne({
-      metaLeadId: leadId
-    });
-
-    if (!existingLead) {
-      const newLead = await Lead.create(accountData);
-
-      // Increment source/status counts
-      await incrementCount({
-        statusId: newLead.leadStatus,
-        sourceId: newLead.leadSource,
-      });
-
-      console.log("✅ Sheet Lead Saved:", newLead._id);
-      return res.json({
-        success: true,
-        leadId: newLead._id
-      });
-    } else {
-      console.log("⚠️ Lead already exists:", leadId);
-      return res.json({
-        success: true,
-        message: "Lead already exists"
-      });
-    }
+    const { syncLeadsFromGoogleSheet } = require("../utils/googleSheetSync");
+    const csvUrl = req.body?.csvUrl || req.query?.csvUrl || process.env.GOOGLE_SHEET_CSV_URL;
+    const summary = await syncLeadsFromGoogleSheet(csvUrl);
+    return res.status(200).json(summary);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({
-      error: err.message
+    console.error("❌ [SYNC-SHEET] Error:", err.message);
+    return res.status(500).json({
+      success: false,
+      error: err.message,
+    });
+  }
+};
+
+// POST /v1/api/meta/sheet-lead
+exports.handleSheetLead = async (req, res) => {
+  try {
+    // Optional secret verification if SHEET_WEBHOOK_SECRET is configured in .env
+    const configuredSecret = (process.env.SHEET_WEBHOOK_SECRET || "").trim();
+    if (configuredSecret) {
+      const incomingSecret =
+        req.headers["x-sheet-secret"] ||
+        req.query.secret ||
+        req.body?.secret ||
+        "";
+      if (incomingSecret !== configuredSecret) {
+        return res.status(403).json({
+          success: false,
+          error: "Invalid sheet webhook secret",
+        });
+      }
+    }
+
+    const payload = req.body;
+    // Support batch sync (array of rows) or single row object
+    const rowsList = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.leads)
+        ? payload.leads
+        : [payload];
+
+    if (rowsList.length === 1 && !Array.isArray(payload) && !Array.isArray(payload?.leads)) {
+      const result = await processSingleSheetLead(rowsList[0]);
+      return res.json(result);
+    }
+
+    const results = [];
+    let created = 0;
+    let duplicates = 0;
+    let failed = 0;
+
+    for (const row of rowsList) {
+      try {
+        const r = await processSingleSheetLead(row);
+        results.push(r);
+        if (r.created) created += 1;
+        else duplicates += 1;
+      } catch (rowErr) {
+        failed += 1;
+        results.push({ success: false, error: rowErr.message });
+      }
+    }
+
+    return res.json({
+      success: true,
+      summary: { total: rowsList.length, created, duplicates, failed },
+      results,
+    });
+  } catch (err) {
+    console.error("❌ [SHEET-LEAD] Error:", err);
+    return res.status(500).json({
+      success: false,
+      error: err.message,
     });
   }
 };
