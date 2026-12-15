@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Payment Slip - <%= slip.slipNo %></title>
+  <title>Payment Slip - <%= slip.slipNo %>
+  </title>
   <style>
     * {
       box-sizing: border-box;
@@ -218,13 +219,18 @@
       <div class="logo-box">
         <% if (logoDataUri) { %>
           <img src="<%= logoDataUri %>" alt="<%= company.companyName %> Logo" class="logo-img" />
-        <% } %>
+          <% } %>
       </div>
 
       <div class="company-meta">
-        <div class="proprietor"><%= company.proprietorName %></div>
-        <div style="white-space: pre-line;"><%= company.address %></div>
-        <div>GSTIN: <%= company.gstin %> | Ph: <%= company.phone %> | Email: <%= company.email %></div>
+        <div class="proprietor">
+          <%= company.proprietorName %>
+        </div>
+        <div style="white-space: pre-line;">
+          <%= company.address %>
+        </div>
+        <div>GSTIN: <%= company.gstin %> | Ph: <%= company.phone %> | Email: <%= company.email %>
+        </div>
       </div>
     </div>
 
@@ -236,53 +242,81 @@
     <table class="details-table">
       <tr>
         <td class="lbl-cell">Slip No.</td>
-        <td class="val-cell"><span class="slip-pill"><%= slip.slipNo %></span></td>
+        <td class="val-cell"><span class="slip-pill">
+            <%= slip.slipNo %>
+          </span></td>
         <td class="lbl-cell">Date</td>
-        <td class="val-cell"><%= slip.date %></td>
+        <td class="val-cell">
+          <%= slip.date %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Customer Name</td>
-        <td class="val-cell"><%= slip.customerName %></td>
+        <td class="val-cell">
+          <%= slip.customerName %>
+        </td>
         <td class="lbl-cell">Phone</td>
-        <td class="val-cell phone-val"><%= slip.phone %></td>
+        <td class="val-cell phone-val">
+          <%= slip.phone %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Site Address</td>
-        <td class="val-cell" colspan="3"><%= slip.siteAddress %></td>
+        <td class="val-cell" colspan="3">
+          <%= slip.siteAddress %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Project Ref. No.</td>
-        <td class="val-cell"><%= slip.projectRefNo %></td>
+        <td class="val-cell">
+          <%= slip.projectRefNo %>
+        </td>
         <td class="lbl-cell">System Size (kWp)</td>
-        <td class="val-cell"><%= slip.systemSize %></td>
+        <td class="val-cell">
+          <%= slip.systemSize %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Payment Stage</td>
-        <td class="val-cell"><%= slip.paymentStage %></td>
+        <td class="val-cell">
+          <%= slip.paymentStage %>
+        </td>
         <td class="lbl-cell">Payment Mode</td>
-        <td class="val-cell"><%= slip.paymentMode %></td>
+        <td class="val-cell">
+          <%= slip.paymentMode %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Txn / Cheque / UTR No.</td>
-        <td class="val-cell"><%= slip.txnRefNo %></td>
+        <td class="val-cell">
+          <%= slip.txnRefNo %>
+        </td>
         <td class="lbl-cell">Bank &amp; Payment Date</td>
-        <td class="val-cell"><%= slip.bankAndDate %></td>
+        <td class="val-cell">
+          <%= slip.bankAndDate %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Amount Received</td>
-        <td class="val-cell purple-bold-val">&#8377; <%= slip.amountReceivedFormatted %></td>
+        <td class="val-cell purple-bold-val">&#8377; <%= slip.amountReceivedFormatted %>
+        </td>
         <td class="lbl-cell">Total Project Cost</td>
-        <td class="val-cell bold-val">&#8377; <%= slip.totalProjectCostFormatted %></td>
+        <td class="val-cell bold-val">&#8377; <%= slip.totalProjectCostFormatted %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Paid Till Date</td>
-        <td class="val-cell bold-val">&#8377; <%= slip.paidTillDateFormatted %></td>
+        <td class="val-cell bold-val">&#8377; <%= slip.paidTillDateFormatted %>
+        </td>
         <td class="lbl-cell">Balance Due</td>
-        <td class="val-cell due-val">&#8377; <%= slip.balanceDueFormatted %></td>
+        <td class="val-cell due-val">&#8377; <%= slip.balanceDueFormatted %>
+        </td>
       </tr>
       <tr>
         <td class="lbl-cell">Amount in Words</td>
-        <td class="val-cell bold-val" colspan="3"><%= slip.amountInWords %></td>
+        <td class="val-cell bold-val" colspan="3">
+          <%= slip.amountInWords %>
+        </td>
       </tr>
     </table>
 
@@ -310,7 +344,8 @@
         Cheque payments are subject to realisation. This slip confirms the payment received only.
       </div>
       <div class="footer-bank">
-        Bank: Bank Of Baroda, Honey Park Road, Surat &nbsp;|&nbsp; A/C Name: SUNFUSION &nbsp;|&nbsp; A/C No: 31530100009306 &nbsp;|&nbsp; IFSC: BARB0HONEYP
+        Bank: Bank Of Baroda, Honey Park Road, Surat &nbsp;|&nbsp; A/C Name: SUNFUSION &nbsp;|&nbsp; A/C No:
+        31530100009306 &nbsp;|&nbsp; IFSC: BARB0HONEYP
       </div>
     </div>
   </div>

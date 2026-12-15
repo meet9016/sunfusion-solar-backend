@@ -133,7 +133,7 @@ const buildQuotationViewModel = ({
   const customerContact = safeLead.contact || '';
   const quotationDateStr = formatQuotationDate(safeQuotation.date || safeQuotation.createdAt || new Date());
 
-  const rawModuleProduct = safeQuotation.solarModule || getRowStr(['solar module product', 'solar module', 'module product']);
+  const rawModuleProduct = getRowStr(['solar module product', 'solar module', 'module product']) || safeQuotation.solarModule;
   let wattVal = getRowNum(['module w', 'wp', 'watt']);
   if (!wattVal && rawModuleProduct) {
     const mParts = rawModuleProduct.split(/[|·]/).map((s) => s.trim());
@@ -195,7 +195,7 @@ const buildQuotationViewModel = ({
   const modQty = totalPanels > 0 ? `${totalPanels} Nos.` : '';
   const modMake = modParsed.make;
 
-  const rawInverter = safeQuotation.inverter || getRowStr(['inverter product', 'inverter']);
+  const rawInverter = getRowStr(['inverter product', 'inverter']) || safeQuotation.inverter;
   const invParsed = parseSpecMake(rawInverter, sizeKw > 0 ? `${sizeKw} kW On-Grid` : '');
   const invSpec = invParsed.spec;
   const invQty = (rawInverter || sizeKw > 0) ? '1 No.' : '';
@@ -205,10 +205,18 @@ const buildQuotationViewModel = ({
   const structParsed = parseSpecMake(rawStructure, rawStructure ? 'Hot-Dip Galvanized' : '');
   let structSpec = structParsed.spec;
   let structMake = structParsed.make;
-  if (structMake && !rawStructure.includes('|') && !rawStructure.includes('·') && structMake.split(/\s+/).length > 2) {
-    const tokens = structMake.split(/\s+/);
-    structMake = tokens[0];
-    structSpec = tokens.slice(1).join(' ');
+  if (rawStructure && !rawStructure.includes('|') && !rawStructure.includes('·')) {
+    const trimmedStructure = rawStructure.trim();
+    if (/^\d/.test(trimmedStructure)) {
+      // Values starting with dimensions/numbers (e.g. "80 X 40 LEG RAFTER / 60 X 40 PURLIN")
+      // are specifications without a brand prefix; keep the full text in Specification.
+      structSpec = trimmedStructure;
+      structMake = '';
+    } else if (structMake && structMake.split(/\s+/).length > 2) {
+      const tokens = structMake.split(/\s+/);
+      structMake = tokens[0];
+      structSpec = tokens.slice(1).join(' ');
+    }
   }
   const structQty = (rawStructure || sizeKw > 0) ? '1 Set' : '';
 
@@ -444,6 +452,35 @@ const buildQuotationViewModel = ({
     bannerImgSrc: commercialHeroDataUri || `${basePath}/pdfs/brochure/commercial-solar-hero.jpg`,
   };
 
+  const formatDynamicSpec = (val) => (val ? String(val).replace(/\s*\|\s*/g, ' · ').trim() : '');
+  const bomAcdcDcdb = [acdbVal, dcdbVal]
+    .map((v) => formatDynamicSpec(v))
+    .filter(Boolean)
+    .filter((val, idx, arr) => arr.findIndex((item) => item.toLowerCase() === val.toLowerCase()) === idx)
+    .join(' / ');
+
+  const dynamicSpecBrands = {
+    'SOLAR MODULES': formatDynamicSpec(rawModuleProduct),
+    'INVERTER': formatDynamicSpec(rawInverter),
+    'ACDB / DCDB': bomAcdcDcdb,
+    'AC CABLE': formatDynamicSpec(acCable || solarCable),
+    'DC CABLE': formatDynamicSpec(dcCable || solarCable),
+    'EARTHING CABLE': formatDynamicSpec(earthingCable || solarCable),
+    'LA CABLE': formatDynamicSpec(laCable),
+    'PVC CONDUIT PIPE': formatDynamicSpec(getRowStr(['pvc conduit pipe', 'pvc pipe', 'conduit pipe'])),
+    'CABLE TIE': formatDynamicSpec(getRowStr(['cable tie'])),
+    'STRUCTURE PIPE': formatDynamicSpec(rawStructure),
+    'MOUNTING CLAMP & BOLT': formatDynamicSpec(getRowStr(['mounting clamp', 'clamp & bolt', 'j bolt'])),
+    'EARTHING KIT & LA': formatDynamicSpec(getRowStr(['earthing kit', 'lightning arrester'])),
+  };
+
+  const resolvedSpecItems = Array.isArray(staticSpecItems)
+    ? staticSpecItems.map((item) => {
+        const dynamicBrand = dynamicSpecBrands[item.title];
+        return dynamicBrand ? { ...item, brand: dynamicBrand } : item;
+      })
+    : [];
+
   return {
     logoSrc,
     houseSrc,
@@ -479,7 +516,7 @@ const buildQuotationViewModel = ({
     totalProjectCostDisplay: formatINR(totalProjectCostAmt),
     paybackYears,
     paybackSummary,
-    staticSpecItems: Array.isArray(staticSpecItems) ? staticSpecItems : [],
+    staticSpecItems: resolvedSpecItems,
     commercial,
   };
 };
