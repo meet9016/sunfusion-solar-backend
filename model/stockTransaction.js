@@ -43,6 +43,11 @@ const StockTransactionSchema = new Schema(
       trim: true,
       required: false,
     },
+    city: {
+      type: String,
+      trim: true,
+      required: false,
+    },
   },
   { timestamps: true }
 );

@@ -1821,12 +1821,12 @@ exports.exportLeadsToExcel = async (req, res) => {
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FFA63C71" }, // theme maroon
+        fgColor: { argb: "FF502486" }, // theme purple (#502486)
       };
       cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
       cell.alignment = { vertical: "middle", horizontal: "center" };
       cell.border = {
-        bottom: { style: "medium", color: { argb: "FFA63C71" } },
+        bottom: { style: "medium", color: { argb: "FF502486" } },
       };
     });
     headerRow.height = 28;
@@ -1864,7 +1864,7 @@ exports.exportLeadsToExcel = async (req, res) => {
           cell.fill = {
             type: "pattern",
             pattern: "solid",
-            fgColor: { argb: "FFF9EBF2" },
+            fgColor: { argb: "FFF3E8FF" },
           };
         });
       }
@@ -2876,6 +2876,18 @@ exports.getQuotationLeads = async (req, res) => {
 
 const PRODUCT = require("../model/product");
 const STOCK_TRANSACTION = require("../model/stockTransaction");
+const CITY_MODEL = require("../model/city");
+
+const resolveLeadCityName = async (rawCity) => {
+  if (!rawCity) return "";
+  const trimmed = String(rawCity).trim();
+  if (!trimmed) return "";
+  if (/^[0-9a-fA-F]{24}$/.test(trimmed)) {
+    const cityDoc = await CITY_MODEL.findById(trimmed).select("cityName").lean();
+    return cityDoc?.cityName ? String(cityDoc.cityName).trim() : "";
+  }
+  return trimmed;
+};
 
 exports.assignStock = async (req, res) => {
   try {
@@ -2905,6 +2917,8 @@ exports.assignStock = async (req, res) => {
     product.currentStock -= quantity;
     await product.save();
 
+    const leadCityName = await resolveLeadCityName(lead.city);
+
     // Create or update transaction
     let transaction = await STOCK_TRANSACTION.findOne({
       leadId: leadId,
@@ -2916,6 +2930,9 @@ exports.assignStock = async (req, res) => {
     if (transaction) {
       transaction.quantity += quantity;
       transaction.note = note || transaction.note;
+      if (!transaction.city && leadCityName) {
+        transaction.city = leadCityName;
+      }
       await transaction.save();
     } else {
       transaction = new STOCK_TRANSACTION({
@@ -2924,7 +2941,8 @@ exports.assignStock = async (req, res) => {
         type: "OUT",
         quantity,
         note: note || "-",
-        leadId: leadId
+        leadId: leadId,
+        ...(leadCityName ? { city: leadCityName } : {})
       });
       await transaction.save();
     }

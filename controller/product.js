@@ -1,4 +1,61 @@
 const PRODUCT = require("../model/product");
+const STOCK_TRANSACTION = require("../model/stockTransaction");
+const {
+  normalizeStockCity,
+  cityMatchesFilter,
+  buildLeadCityMap,
+  resolveTransactionCity,
+} = require("../utils/stockCityHelper");
+
+/**
+ * Computes per-product Stock In, Stock Out, and city-scoped stock totals.
+ */
+const attachProductStockStats = async (products, cityFilter) => {
+  const normalizedCity = normalizeStockCity(cityFilter);
+  const isCityFiltered = Boolean(normalizedCity && normalizedCity.toLowerCase() !== "all");
+
+  const productIds = products.map((p) => p._id);
+  const transactions = productIds.length
+    ? await STOCK_TRANSACTION.find({ productId: { $in: productIds } })
+        .select("productId type quantity city leadId")
+        .populate("leadId", "city")
+        .lean()
+    : [];
+
+  const leadCityMap = await buildLeadCityMap(transactions);
+  const statsByProduct = {};
+
+  transactions.forEach((tx) => {
+    const prodId = tx?.productId ? tx.productId.toString() : "";
+    if (!prodId) return;
+
+    if (isCityFiltered) {
+      const txCity = resolveTransactionCity(tx, leadCityMap);
+      if (!cityMatchesFilter(txCity, normalizedCity)) return;
+    }
+
+    if (!statsByProduct[prodId]) {
+      statsByProduct[prodId] = { stockInQty: 0, stockOutQty: 0 };
+    }
+    const qty = Number(tx.quantity || 0);
+    if (tx.type === "IN") {
+      statsByProduct[prodId].stockInQty += qty;
+    } else if (tx.type === "OUT") {
+      statsByProduct[prodId].stockOutQty += qty;
+    }
+  });
+
+  return products.map((prod) => {
+    const obj = prod.toObject ? prod.toObject() : { ...prod };
+    const stats = statsByProduct[obj._id.toString()] || { stockInQty: 0, stockOutQty: 0 };
+    obj.stockInQty = stats.stockInQty;
+    obj.stockOutQty = stats.stockOutQty;
+    obj.cityStock = isCityFiltered
+      ? stats.stockInQty - stats.stockOutQty
+      : Number(obj.currentStock || 0);
+    return obj;
+  });
+};
 
 exports.createProduct = async (req, res) => {
   try {
@@ -19,13 +76,19 @@ exports.createProduct = async (req, res) => {
 
 exports.getAllProducts = async (req, res) => {
   try {
+    const { includeStats, city } = req.query;
     const products = await PRODUCT.find()
       .populate("categoryId", "name")
       .sort({ createdAt: -1 });
-      
+
+    const data =
+      includeStats === "true" || (city && String(city).trim() !== "")
+        ? await attachProductStockStats(products, city)
+        : products;
+
     res.status(200).json({
       message: "Products fetched successfully",
-      data: products,
+      data,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -99,24 +162,27 @@ exports.deleteProduct = async (req, res) => {
 exports.exportLiveStockReport = async (req, res) => {
   try {
     const ExcelJS = require("exceljs");
-    const { search } = req.query;
+    const { search, city } = req.query;
+    const normalizedCity = normalizeStockCity(city);
+    const isCityFiltered = Boolean(normalizedCity && normalizedCity.toLowerCase() !== "all");
     const productQuery = search?.trim()
       ? { name: { $regex: search.trim(), $options: "i" } }
       : {};
-    const products = await PRODUCT.find(productQuery)
+    const rawProducts = await PRODUCT.find(productQuery)
       .populate("categoryId", "name")
       .sort({ "categoryId.name": 1, name: 1 });
+    const products = await attachProductStockStats(rawProducts, city);
 
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "Sun Fusion Solar CRM";
     workbook.created = new Date();
 
     const sheet = workbook.addWorksheet("Live Stock Sheet", {
-      pageSetup: { fitToPage: true, orientation: "portrait" },
+      pageSetup: { fitToPage: true, orientation: "landscape" },
       views: [{ state: "frozen", ySplit: 3 }],
     });
 
-    const TOTAL_COLS = 5;
+    const TOTAL_COLS = 7;
     const THEME_MAIN   = "FFA63C71"; // Primary theme brand color (#A63C71)
     const THEME_DARK   = "FF7A2650"; // Darker theme for subheaders
     const THEME_LIGHT  = "FFFDF4F8"; // Soft theme tint for rows
@@ -131,10 +197,12 @@ exports.exportLiveStockReport = async (req, res) => {
 
     // Set column widths
     sheet.getColumn(1).width = 8;   // S.No
-    sheet.getColumn(2).width = 38;  // Product Name
-    sheet.getColumn(3).width = 18;  // Current Stock
-    sheet.getColumn(4).width = 16;  // Unit
-    sheet.getColumn(5).width = 18;  // Status
+    sheet.getColumn(2).width = 34;  // Product Name
+    sheet.getColumn(3).width = 14;  // Stock In
+    sheet.getColumn(4).width = 14;  // Stock Out
+    sheet.getColumn(5).width = 16;  // Current Stock
+    sheet.getColumn(6).width = 14;  // Unit
+    sheet.getColumn(7).width = 18;  // Status
 
     // ── ROW 1: Master Company Title Banner ──
     sheet.mergeCells(1, 1, 1, TOTAL_COLS);
@@ -153,7 +221,7 @@ exports.exportLiveStockReport = async (req, res) => {
       hour: "2-digit", minute: "2-digit", hour12: true,
     });
     const subCell = sheet.getCell("A2");
-    subCell.value = `Report Generated: ${genAt}   |   Total Products: ${products.length}${search?.trim() ? `   |   Search: "${search.trim()}"` : ""}`;
+    subCell.value = `Report Generated: ${genAt}   |   City: ${isCityFiltered ? normalizedCity : "All"}   |   Total Products: ${products.length}${search?.trim() ? `   |   Search: "${search.trim()}"` : ""}`;
     subCell.font = { size: 9.5, italic: true, color: { argb: GRAY_TEXT }, name: "Segoe UI" };
     subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF9FAFB" } };
     subCell.alignment = { vertical: "middle", horizontal: "center" };
@@ -195,7 +263,7 @@ exports.exportLiveStockReport = async (req, res) => {
       currentRow++;
 
       // ── Column Headers for this Category ──
-      const headers = ["S.No", "Product Name", "Current Stock", "Unit", "Stock Status"];
+      const headers = ["S.No", "Product Name", "Stock In", "Stock Out", "Current Stock", "Unit", "Stock Status"];
       headers.forEach((headerText, colIdx) => {
         const colCell = sheet.getCell(currentRow, colIdx + 1);
         colCell.value = headerText;
@@ -203,7 +271,7 @@ exports.exportLiveStockReport = async (req, res) => {
         colCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEADER_BG } };
         colCell.alignment = {
           vertical: "middle",
-          horizontal: colIdx === 0 ? "center" : colIdx === 2 ? "right" : colIdx === 1 ? "left" : "center",
+          horizontal: colIdx === 0 ? "center" : (colIdx >= 2 && colIdx <= 4) ? "right" : colIdx === 1 ? "left" : "center",
         };
         colCell.border = {
           top:    { style: "thin", color: { argb: BORDER_COLOR } },
@@ -216,10 +284,16 @@ exports.exportLiveStockReport = async (req, res) => {
       currentRow++;
 
       // ── Products under this Category ──
+      let categoryTotalIn = 0;
+      let categoryTotalOut = 0;
       let categoryTotalStock = 0;
 
       groupData.items.forEach((prod, itemIdx) => {
-        const stockVal = Number(prod.currentStock || 0);
+        const inVal = Number(prod.stockInQty || 0);
+        const outVal = Number(prod.stockOutQty || 0);
+        const stockVal = Number(isCityFiltered ? (prod.cityStock ?? 0) : (prod.currentStock || 0));
+        categoryTotalIn += inVal;
+        categoryTotalOut += outVal;
         categoryTotalStock += stockVal;
         const isNegative = stockVal < 0;
         const isZero = stockVal === 0;
@@ -238,6 +312,8 @@ exports.exportLiveStockReport = async (req, res) => {
         const rowValues = [
           globalIndex++,
           prod.name || "-",
+          inVal,
+          outVal,
           stockVal,
           prod.unit || groupData.unit || "Qty",
           statusText,
@@ -250,11 +326,11 @@ exports.exportLiveStockReport = async (req, res) => {
           cell.font = {
             size: 9.5,
             name: "Segoe UI",
-            bold: cIdx === 2 || (cIdx === 4 && isNegative),
+            bold: cIdx === 4 || (cIdx === 6 && isNegative),
             color: {
-              argb: cIdx === 2 && isNegative
+              argb: cIdx === 4 && isNegative
                 ? RED_TEXT
-                : cIdx === 4
+                : cIdx === 6
                 ? statusColor
                 : DARK_TEXT,
             },
@@ -263,7 +339,7 @@ exports.exportLiveStockReport = async (req, res) => {
             type: "pattern",
             pattern: "solid",
             fgColor: {
-              argb: isNegative && (cIdx === 2 || cIdx === 4)
+              argb: isNegative && (cIdx === 4 || cIdx === 6)
                 ? RED_BG
                 : isEven
                 ? WHITE
@@ -272,7 +348,7 @@ exports.exportLiveStockReport = async (req, res) => {
           };
           cell.alignment = {
             vertical: "middle",
-            horizontal: cIdx === 0 ? "center" : cIdx === 2 ? "right" : cIdx === 1 ? "left" : "center",
+            horizontal: cIdx === 0 ? "center" : (cIdx >= 2 && cIdx <= 4) ? "right" : cIdx === 1 ? "left" : "center",
           };
           cell.border = {
             top:    { style: "hair", color: { argb: BORDER_COLOR } },
@@ -293,23 +369,35 @@ exports.exportLiveStockReport = async (req, res) => {
       subLabel.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
       subLabel.alignment = { vertical: "middle", horizontal: "right" };
 
-      const subStock = sheet.getCell(currentRow, 3);
+      const subIn = sheet.getCell(currentRow, 3);
+      subIn.value = categoryTotalIn;
+      subIn.font = { bold: true, size: 9.5, color: { argb: GREEN_TEXT }, name: "Segoe UI" };
+      subIn.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
+      subIn.alignment = { vertical: "middle", horizontal: "right" };
+
+      const subOut = sheet.getCell(currentRow, 4);
+      subOut.value = categoryTotalOut;
+      subOut.font = { bold: true, size: 9.5, color: { argb: DARK_TEXT }, name: "Segoe UI" };
+      subOut.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
+      subOut.alignment = { vertical: "middle", horizontal: "right" };
+
+      const subStock = sheet.getCell(currentRow, 5);
       subStock.value = categoryTotalStock;
       subStock.font = { bold: true, size: 9.5, color: { argb: categoryTotalStock < 0 ? RED_TEXT : DARK_TEXT }, name: "Segoe UI" };
       subStock.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
       subStock.alignment = { vertical: "middle", horizontal: "right" };
 
-      const subUnit = sheet.getCell(currentRow, 4);
+      const subUnit = sheet.getCell(currentRow, 6);
       subUnit.value = groupData.unit;
       subUnit.font = { bold: true, size: 9.5, color: { argb: GRAY_TEXT }, name: "Segoe UI" };
       subUnit.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
       subUnit.alignment = { vertical: "middle", horizontal: "center" };
 
-      const subEnd = sheet.getCell(currentRow, 5);
+      const subEnd = sheet.getCell(currentRow, 7);
       subEnd.value = "";
       subEnd.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF3F4F6" } };
 
-      [1, 2, 3, 4, 5].forEach((colN) => {
+      [1, 2, 3, 4, 5, 6, 7].forEach((colN) => {
         sheet.getCell(currentRow, colN).border = {
           top:    { style: "thin", color: { argb: BORDER_COLOR } },
           bottom: { style: "medium", color: { argb: "FFD1D5DB" } },

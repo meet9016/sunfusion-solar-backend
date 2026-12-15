@@ -1,11 +1,17 @@
 const STOCK_TRANSACTION = require("../model/stockTransaction");
 const PRODUCT = require("../model/product");
 const ExcelJS = require("exceljs");
+const {
+  normalizeStockCity,
+  cityMatchesFilter,
+  buildLeadCityMap,
+  resolveTransactionCity,
+} = require("../utils/stockCityHelper");
 
 // Create a stock transaction (IN or OUT)
 exports.createTransaction = async (req, res) => {
   try {
-    const { categoryId, productId, type, quantity, note, unit } = req.body;
+    const { categoryId, productId, type, quantity, note, unit, city } = req.body;
 
     if (!categoryId || !productId || !type || !quantity || !note || !String(note).trim()) {
       return res.status(400).json({ message: "Missing required fields (Note is required)" });
@@ -28,6 +34,7 @@ exports.createTransaction = async (req, res) => {
       return res.status(400).json({ message: "Insufficient stock for this product" });
     }
 
+    const normalizedCity = normalizeStockCity(city);
     const newTransaction = await STOCK_TRANSACTION.create({
       categoryId,
       productId,
@@ -35,6 +42,7 @@ exports.createTransaction = async (req, res) => {
       quantity,
       note,
       unit: unit || "Qty",
+      ...(normalizedCity ? { city: normalizedCity } : {}),
     });
 
     if (type === "IN") {
@@ -57,7 +65,7 @@ exports.createTransaction = async (req, res) => {
 };
 exports.getAllTransactions = async (req, res) => {
   try {
-    const { type, from, to } = req.query; // 'IN' or 'OUT', dates
+    const { type, from, to, city } = req.query; // 'IN' or 'OUT', dates, city
     const query = {};
     if (type) {
       query.type = type;
@@ -79,12 +87,25 @@ exports.getAllTransactions = async (req, res) => {
     const transactions = await STOCK_TRANSACTION.find(query)
       .populate("categoryId", "name")
       .populate("productId", "name currentStock")
-      .populate("leadId", "fullName leadrefrance")
+      .populate("leadId", "fullName leadrefrance city")
       .sort({ createdAt: -1 });
+
+    const leadCityMap = await buildLeadCityMap(transactions);
+    let enrichedTransactions = transactions.map((tx) => {
+      const obj = tx.toObject ? tx.toObject() : { ...tx };
+      obj.city = resolveTransactionCity(obj, leadCityMap);
+      return obj;
+    });
+
+    if (city && String(city).trim().toLowerCase() !== "all") {
+      enrichedTransactions = enrichedTransactions.filter((tx) =>
+        cityMatchesFilter(tx.city, city)
+      );
+    }
 
     res.status(200).json({
       message: "Transactions fetched successfully",
-      data: transactions,
+      data: enrichedTransactions,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -93,7 +114,7 @@ exports.getAllTransactions = async (req, res) => {
 
 exports.updateTransaction = async (req, res) => {
   try {
-    const { categoryId, productId, quantity, note, unit } = req.body;
+    const { categoryId, productId, quantity, note, unit, city } = req.body;
     const { id } = req.params;
 
     if (!note || !String(note).trim()) {
@@ -127,6 +148,9 @@ exports.updateTransaction = async (req, res) => {
     oldTransaction.note = note;
     if (unit) {
       oldTransaction.unit = unit;
+    }
+    if (city !== undefined) {
+      oldTransaction.city = normalizeStockCity(city);
     }
 
     if (oldTransaction.type === "IN" && unit) {
@@ -178,7 +202,7 @@ exports.deleteTransaction = async (req, res) => {
 
 exports.exportStockTransactions = async (req, res) => {
   try {
-    const { from, to, type = 'IN', categoryId, productId, search } = req.query;
+    const { from, to, type = 'IN', categoryId, productId, search, city } = req.query;
     const query = {};
     if (type) {
       query.type = type;
@@ -210,10 +234,24 @@ exports.exportStockTransactions = async (req, res) => {
       }
     }
 
-    const transactions = await STOCK_TRANSACTION.find(query)
+    const rawTransactions = await STOCK_TRANSACTION.find(query)
       .populate("categoryId", "name")
       .populate("productId", "name currentStock unit")
+      .populate("leadId", "city")
       .sort({ createdAt: -1 });
+
+    const leadCityMap = await buildLeadCityMap(rawTransactions);
+    let transactions = rawTransactions.map((tx) => {
+      const obj = tx.toObject ? tx.toObject() : { ...tx };
+      obj.city = resolveTransactionCity(obj, leadCityMap);
+      return obj;
+    });
+
+    if (city && String(city).trim().toLowerCase() !== "all") {
+      transactions = transactions.filter((tx) =>
+        cityMatchesFilter(tx.city, city)
+      );
+    }
 
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "CRM System";
@@ -255,6 +293,9 @@ exports.exportStockTransactions = async (req, res) => {
       const f = from ? new Date(from).toLocaleDateString("en-IN") : "Start";
       const t = to ? new Date(to).toLocaleDateString("en-IN") : "Now";
       filterInfo = "   |   Period: " + f + " - " + t;
+    }
+    if (city && String(city).trim().toLowerCase() !== "all") {
+      filterInfo += "   |   City: " + normalizeStockCity(city);
     }
     const subCell = sheet.getCell("A2");
     subCell.value = "Generated: " + genAt + filterInfo;
