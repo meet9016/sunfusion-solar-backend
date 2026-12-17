@@ -11,7 +11,8 @@ const InvoiceItemSchema = new Schema(
     },
     itemCode: {
       type: String,
-      required: [true, "Item code is required"],
+      required: false,
+      default: "",
       trim: true,
     },
     hsnSac: {
@@ -21,7 +22,8 @@ const InvoiceItemSchema = new Schema(
     },
     qty: {
       type: Number,
-      required: [true, "Qty is required"],
+      required: true,
+      default: 1,
       min: [0.0001, "Qty must be greater than 0"],
     },
     unit: {

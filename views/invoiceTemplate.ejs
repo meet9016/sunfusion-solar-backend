@@ -222,8 +222,8 @@
 
     .items-header-row {
       display: grid;
-      grid-template-columns: 22px minmax(112px, 1.8fr) minmax(60px, 0.85fr) 58px 34px 36px 64px 68px 42px 42px 74px;
-      gap: 5px;
+      grid-template-columns: 26px minmax(150px, 2fr) 66px 44px 76px 78px 48px 48px 82px;
+      gap: 6px;
       align-items: center;
       padding: 8px 4px;
       border-bottom: 1.8px solid #502486;
@@ -235,8 +235,8 @@
 
     .item-row {
       display: grid;
-      grid-template-columns: 22px minmax(112px, 1.8fr) minmax(60px, 0.85fr) 58px 34px 36px 64px 68px 42px 42px 74px;
-      gap: 5px;
+      grid-template-columns: 26px minmax(150px, 2fr) 66px 44px 76px 78px 48px 48px 82px;
+      gap: 6px;
       align-items: start;
       padding: 8px 4px;
       border-bottom: 1px solid #e5e7eb;
@@ -639,10 +639,8 @@
       <div class="items-header-row">
         <div class="text-center">No.</div>
         <div class="text-left">Item &amp; Description</div>
-        <div class="text-left">Item Code</div>
         <div class="text-center">HSN / SAC</div>
-        <div class="text-right">Qty</div>
-        <div class="text-center">Unit</div>
+        <div class="text-center">KW</div>
         <div class="text-right">Rate (&#8377;)</div>
         <div class="text-right">Taxable (&#8377;)</div>
         <div class="text-right">CGST</div>
@@ -658,14 +656,8 @@
           <div class="text-left item-title">
             <%= item.itemName %>
           </div>
-          <div class="text-left item-code-text">
-            <%= item.itemCode %>
-          </div>
           <div class="text-center nowrap">
             <%= item.hsnSac %>
-          </div>
-          <div class="text-right nowrap">
-            <%= fmtQty(item.qty) %>
           </div>
           <div class="text-center nowrap">
             <%= item.unit %>

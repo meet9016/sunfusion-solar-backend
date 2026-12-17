@@ -77,22 +77,30 @@ const validateInvoicePayload = (body) => {
     if (String(item.itemName || "").trim().length < 2) {
       return `${rowLabel}: Item name must be at least 2 characters`;
     }
-    if (!String(item.itemCode || "").trim()) {
-      return `${rowLabel}: Item code is required`;
-    }
     if (!/^\d{4,8}$/.test(String(item.hsnSac || "").trim())) {
       return `${rowLabel}: HSN / SAC must be 4 to 8 digits`;
     }
-    const qty = Number(item.qty);
-    if (!Number.isFinite(qty) || qty <= 0) {
-      return `${rowLabel}: Qty must be greater than 0`;
+    if (item.qty !== undefined && item.qty !== null && String(item.qty).trim() !== "") {
+      const qty = Number(item.qty);
+      if (!Number.isFinite(qty) || qty <= 0) {
+        return `${rowLabel}: Qty must be greater than 0`;
+      }
     }
     if (!String(item.unit || "").trim()) {
       return `${rowLabel}: Unit is required`;
     }
-    const rate = Number(item.rate);
-    if (!Number.isFinite(rate) || rate < 0) {
-      return `${rowLabel}: Rate must be 0 or greater`;
+    const hasAmount =
+      item.amount !== undefined && item.amount !== null && String(item.amount).trim() !== "";
+    if (hasAmount) {
+      const amount = Number(item.amount);
+      if (!Number.isFinite(amount) || amount < 0) {
+        return `${rowLabel}: Amount must be 0 or greater`;
+      }
+    } else {
+      const rate = Number(item.rate);
+      if (!Number.isFinite(rate) || rate < 0) {
+        return `${rowLabel}: Rate must be 0 or greater`;
+      }
     }
     const cgstPercent = Number(item.cgstPercent);
     if (!Number.isFinite(cgstPercent) || cgstPercent < 0 || cgstPercent > 50) {

@@ -155,15 +155,16 @@
       background: #ffffff;
     }
 
-    /* Signature Table (Header bar on top + blank boxes below) */
+    /* Signature Table (Header bar on top + blank box below, right-aligned 50% like original Stamp box) */
     .sign-table {
-      width: 100%;
+      width: 50%;
+      margin-left: auto;
       border-collapse: collapse;
       table-layout: fixed;
     }
 
     .sign-table th {
-      width: 50%;
+      width: 100%;
       background: #efedf7;
       color: #31165e;
       font-size: 8.5pt;
@@ -172,42 +173,124 @@
       padding: 5px 8px;
       border-top: 1px solid #c4b5dc;
       border-bottom: 1px solid #c4b5dc;
-      border-right: 1px solid #c4b5dc;
-    }
-
-    .sign-table th:last-child {
-      border-right: none;
+      border-left: 1px solid #c4b5dc;
     }
 
     .sign-table td {
-      width: 50%;
+      width: 100%;
       height: 76px;
       background: #ffffff;
       border-bottom: 1px solid #c4b5dc;
-      border-right: 1px solid #c4b5dc;
+      border-left: 1px solid #c4b5dc;
     }
 
-    .sign-table td:last-child {
-      border-right: none;
-    }
-
-    /* Footer */
+    /* Payment Details & QR Footer */
     .slip-footer {
-      padding: 16px 14px 14px;
-      text-align: center;
+      padding: 12px 14px 14px;
       background: #ffffff;
     }
 
-    .footer-note {
-      font-size: 7.8pt;
-      font-style: italic;
-      color: #374151;
-      margin-bottom: 7px;
+    .payment-card {
+      width: 100%;
+      background: linear-gradient(135deg, #21094a 0%, #371373 100%);
+      border-top: 3px solid #eab308;
+      border-radius: 8px;
+      padding: 10px 14px 12px;
     }
 
-    .footer-bank {
-      font-size: 7.3pt;
-      color: #6b7280;
+    .payment-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .payment-title {
+      color: #ffffff;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #eab308;
+      padding-bottom: 2px;
+    }
+
+    .payment-tagline {
+      color: #f5b82e;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .payment-split {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .payment-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .payment-item {
+      background: #ffffff;
+      border-left: 4px solid #eab308;
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+
+    .payment-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .pay-lbl {
+      font-size: 6.8pt;
+      font-weight: 700;
+      color: #4b1d8f;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 1.5px;
+    }
+
+    .pay-val {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .payment-right {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-card {
+      background: #ffffff;
+      border: 1.5px solid #eab308;
+      border-radius: 7px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .scanner-img {
+      height: 152px;
+      width: auto;
+      display: block;
+      object-fit: contain;
     }
   </style>
 </head>
@@ -326,26 +409,56 @@
     <table class="sign-table">
       <thead>
         <tr>
-          <th>Customer Signature</th>
-          <th>For SunFusion &ndash; Authorised Signatory &amp; Stamp</th>
+          <th>Stamp</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td></td>
-          <td></td>
         </tr>
       </tbody>
     </table>
 
-    <!-- Footer Notes -->
+    <!-- Payment Details & QR Code -->
     <div class="slip-footer">
-      <div class="footer-note">
-        Cheque payments are subject to realisation. This slip confirms the payment received only.
-      </div>
-      <div class="footer-bank">
-        Bank: Bank Of Baroda, Honey Park Road, Surat &nbsp;|&nbsp; A/C Name: SUNFUSION &nbsp;|&nbsp; A/C No:
-        31530100009306 &nbsp;|&nbsp; IFSC: BARB0HONEYP
+      <div class="payment-card">
+        <div class="payment-head">
+          <div class="payment-title">Payment Details</div>
+          <div class="payment-tagline">GREEN ENERGY. GREATER TOMORROW.</div>
+        </div>
+        <div class="payment-split">
+          <div class="payment-left">
+            <div class="payment-grid">
+              <div class="payment-item">
+                <div class="pay-lbl">Account Name</div>
+                <div class="pay-val">SunFusion</div>
+              </div>
+              <div class="payment-item">
+                <div class="pay-lbl">Bank Name</div>
+                <div class="pay-val">ICICI Bank</div>
+              </div>
+              <div class="payment-item">
+                <div class="pay-lbl">Account Number</div>
+                <div class="pay-val">1386 0550 1498</div>
+              </div>
+              <div class="payment-item">
+                <div class="pay-lbl">IFSC Code</div>
+                <div class="pay-val">ICIC0001386</div>
+              </div>
+              <div class="payment-item full">
+                <div class="pay-lbl">Mobile No.</div>
+                <div class="pay-val">82008 02153</div>
+              </div>
+            </div>
+          </div>
+          <% if (typeof scannerDataUri !=='undefined' && scannerDataUri) { %>
+            <div class="payment-right">
+              <div class="scanner-card">
+                <img src="<%= scannerDataUri %>" alt="ICICI Bank UPI QR Code" class="scanner-img" />
+              </div>
+            </div>
+            <% } %>
+        </div>
       </div>
     </div>
   </div>
