@@ -97,25 +97,49 @@ const numberToIndianWords = (amount) => {
 };
 
 /**
- * Computes line item amounts and invoice summary totals matching GST invoice math:
- * - taxable = round2(qty * rate)
- * - cgstAmount = round2(taxable * cgstPercent / 100)
- * - sgstAmount = round2(taxable * sgstPercent / 100)
- * - amount = round2(taxable + cgstAmount + sgstAmount)
+ * Computes line item amounts and invoice summary totals:
+ * - When `item.amount` is provided (inclusive of CGST + SGST):
+ *   - cgstAmount = round2(amount * cgstPercent / 100)
+ *   - sgstAmount = round2(amount * sgstPercent / 100)
+ *   - taxable = round2(cgstAmount + sgstAmount)
+ *   - rate = round2(Math.max(0, amount - taxable))
+ *   - totalBeforeTax = round2(sum of item.rate)
+ * - Otherwise (legacy rate-based input):
+ *   - taxable = round2(qty * rate)
+ *   - cgstAmount = round2(taxable * cgstPercent / 100)
+ *   - sgstAmount = round2(taxable * sgstPercent / 100)
+ *   - amount = round2(taxable + cgstAmount + sgstAmount)
+ *   - totalBeforeTax = round2(sum of item.taxable)
  * - grandTotal = Math.round(totalBeforeTax + totalCgst + totalSgst)
  * - roundOff = round2(grandTotal - (totalBeforeTax + totalCgst + totalSgst))
  */
 const calculateInvoiceTotals = (rawItems = []) => {
   const computedItems = rawItems.map((item) => {
-    const qty = Number(item.qty) || 0;
-    const rate = Number(item.rate) || 0;
+    const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
     const cgstPercent = Number(item.cgstPercent) || 0;
     const sgstPercent = Number(item.sgstPercent) || 0;
+    const hasInputAmount =
+      item.amount !== undefined && item.amount !== null && String(item.amount).trim() !== "";
 
-    const taxable = round2(qty * rate);
-    const cgstAmount = round2((taxable * cgstPercent) / 100);
-    const sgstAmount = round2((taxable * sgstPercent) / 100);
-    const amount = round2(taxable + cgstAmount + sgstAmount);
+    let rate;
+    let taxable;
+    let cgstAmount;
+    let sgstAmount;
+    let amount;
+
+    if (hasInputAmount) {
+      amount = round2(Number(item.amount) || 0);
+      cgstAmount = round2((amount * cgstPercent) / 100);
+      sgstAmount = round2((amount * sgstPercent) / 100);
+      taxable = round2(cgstAmount + sgstAmount);
+      rate = round2(Math.max(0, amount - taxable));
+    } else {
+      rate = Number(item.rate) || 0;
+      taxable = round2(qty * rate);
+      cgstAmount = round2((taxable * cgstPercent) / 100);
+      sgstAmount = round2((taxable * sgstPercent) / 100);
+      amount = round2(taxable + cgstAmount + sgstAmount);
+    }
 
     return {
       itemName: String(item.itemName || "").trim(),
@@ -130,17 +154,22 @@ const calculateInvoiceTotals = (rawItems = []) => {
       cgstAmount,
       sgstAmount,
       amount,
+      _isAmountMode: hasInputAmount,
     };
   });
 
   const totalBeforeTax = round2(
-    computedItems.reduce((sum, item) => sum + item.taxable, 0)
+    computedItems.reduce(
+      (sum, item) => sum + (item._isAmountMode ? item.rate : item.taxable),
+      0
+    )
   );
+  const items = computedItems.map(({ _isAmountMode, ...rest }) => rest);
   const totalCgst = round2(
-    computedItems.reduce((sum, item) => sum + item.cgstAmount, 0)
+    items.reduce((sum, item) => sum + item.cgstAmount, 0)
   );
   const totalSgst = round2(
-    computedItems.reduce((sum, item) => sum + item.sgstAmount, 0)
+    items.reduce((sum, item) => sum + item.sgstAmount, 0)
   );
 
   const rawGrandTotal = round2(totalBeforeTax + totalCgst + totalSgst);
@@ -149,7 +178,7 @@ const calculateInvoiceTotals = (rawItems = []) => {
   const amountInWords = numberToIndianWords(grandTotal);
 
   return {
-    items: computedItems,
+    items,
     totalBeforeTax,
     totalCgst,
     totalSgst,

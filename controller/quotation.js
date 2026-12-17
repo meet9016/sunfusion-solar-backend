@@ -73,6 +73,7 @@ const buildQuotationViewModel = ({
   commercialHeroDataUri,
   brochurePanelsBase64,
   brochureGradientBase64,
+  scannerDataUri,
   staticSpecItems
 }) => {
   const safeLead = lead || {};
@@ -486,6 +487,7 @@ const buildQuotationViewModel = ({
     houseSrc,
     panelsSrc,
     gradientSrc,
+    scannerSrc: scannerDataUri || '',
     customerName,
     customerAddress,
     customerContact,
@@ -684,6 +686,7 @@ const generatePdfBuffer = async (quotation, lead) => {
     ];
 
     const qrBase64 = readAssetBase64('../pdfs/qr.png');
+    const scannerDataUri = readAssetDataUri('../pdfs/icici-scanner.png');
     const logoBase64 = readAssetBase64('../pdfs/sms.png');
     const brochureLogoDataUri = readAssetDataUri('../pdfs/sunfusion-logo.png');
     const brochureLogoBase64 = readAssetBase64('../pdfs/sunfusion-logo.png');
@@ -719,6 +722,7 @@ const generatePdfBuffer = async (quotation, lead) => {
       commercialHeroDataUri,
       brochurePanelsBase64,
       brochureGradientBase64,
+      scannerDataUri,
       staticSpecItems
     });
 

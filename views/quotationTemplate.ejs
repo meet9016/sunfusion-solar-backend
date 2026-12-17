@@ -680,14 +680,14 @@
       background: linear-gradient(135deg, #21094a 0%, #371373 100%);
       border-top: 3pt solid #f5b82e;
       border-radius: 8.6pt;
-      padding: 10pt 14pt 10pt 14pt;
+      padding: 9pt 13pt 10pt 13pt;
     }
 
     .p2-payment-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8pt;
+      margin-bottom: 7pt;
     }
 
     .p2-payment-title {
@@ -707,10 +707,24 @@
       letter-spacing: 0.04em;
     }
 
+    .p2-payment-split {
+      display: flex;
+      align-items: stretch;
+      gap: 10pt;
+    }
+
+    .p2-payment-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
     .p2-payment-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7pt;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6.5pt;
     }
 
     .p2-payment-item {
@@ -720,11 +734,33 @@
       padding: 5.5pt 9pt;
     }
 
-    .p2-payment-grid-row2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7pt;
-      margin-top: 7pt;
+    .p2-payment-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .p2-payment-right {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p2-scanner-card {
+      background: #ffffff;
+      border: 1.5pt solid #f5b82e;
+      border-radius: 7pt;
+      padding: 4pt;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .p2-scanner-img {
+      height: 124pt;
+      width: auto;
+      display: block;
+      object-fit: contain;
     }
 
     .p2-pay-lbl {
@@ -1538,7 +1574,7 @@
                 <%= vm.structQty %>
               </td>
               <td class="col-make">
-                <%= vm.structMake %>
+                Apollo
               </td>
             </tr>
             <tr>
@@ -1611,29 +1647,38 @@
           <div class="p2-payment-title">Payment Details</div>
           <div class="p2-payment-tagline">GREEN ENERGY. GREATER TOMORROW.</div>
         </div>
-        <div class="p2-payment-grid">
-          <div class="p2-payment-item">
-            <div class="p2-pay-lbl">Account Name</div>
-            <div class="p2-pay-val">SunFusion</div>
+        <div class="p2-payment-split">
+          <div class="p2-payment-left">
+            <div class="p2-payment-grid">
+              <div class="p2-payment-item">
+                <div class="p2-pay-lbl">Account Name</div>
+                <div class="p2-pay-val">SunFusion</div>
+              </div>
+              <div class="p2-payment-item">
+                <div class="p2-pay-lbl">Bank Name</div>
+                <div class="p2-pay-val">ICICI Bank</div>
+              </div>
+              <div class="p2-payment-item">
+                <div class="p2-pay-lbl">Account Number</div>
+                <div class="p2-pay-val">1386 0550 1498</div>
+              </div>
+              <div class="p2-payment-item">
+                <div class="p2-pay-lbl">IFSC Code</div>
+                <div class="p2-pay-val">ICIC0001386</div>
+              </div>
+              <div class="p2-payment-item full">
+                <div class="p2-pay-lbl">Mobile No.</div>
+                <div class="p2-pay-val">82008 02153</div>
+              </div>
+            </div>
           </div>
-          <div class="p2-payment-item">
-            <div class="p2-pay-lbl">Bank Name</div>
-            <div class="p2-pay-val">ICICI Bank</div>
-          </div>
-          <div class="p2-payment-item">
-            <div class="p2-pay-lbl">Account Number</div>
-            <div class="p2-pay-val">1386 0550 1498</div>
-          </div>
-        </div>
-        <div class="p2-payment-grid-row2">
-          <div class="p2-payment-item">
-            <div class="p2-pay-lbl">IFSC Code</div>
-            <div class="p2-pay-val">ICIC0001386</div>
-          </div>
-          <div class="p2-payment-item">
-            <div class="p2-pay-lbl">Mobile No.</div>
-            <div class="p2-pay-val">82008 02153</div>
-          </div>
+          <% if (vm.scannerSrc) { %>
+            <div class="p2-payment-right">
+              <div class="p2-scanner-card">
+                <img src="<%= vm.scannerSrc %>" alt="ICICI Bank UPI Scanner" class="p2-scanner-img" />
+              </div>
+            </div>
+          <% } %>
         </div>
       </div>
     </div>

@@ -29,12 +29,7 @@ const getBrowser = async () => {
   return slipBrowser;
 };
 
-const readLogoDataUri = () => {
-  const candidates = [
-    path.join(__dirname, "../pdfs/sunfusion-logo.png"),
-    path.join(__dirname, "../pdfs/brochure/sunfusion-logo.jpg"),
-    path.join(__dirname, "../../sunfusion-solar-admin/public/logo/sunfusion1.png"),
-  ];
+const readImageDataUri = (candidates) => {
   for (const filePath of candidates) {
     if (fs.existsSync(filePath)) {
       const ext = path.extname(filePath).toLowerCase();
@@ -45,6 +40,16 @@ const readLogoDataUri = () => {
   }
   return "";
 };
+
+const readLogoDataUri = () =>
+  readImageDataUri([
+    path.join(__dirname, "../pdfs/sunfusion-logo.png"),
+    path.join(__dirname, "../pdfs/brochure/sunfusion-logo.jpg"),
+    path.join(__dirname, "../../sunfusion-solar-admin/public/logo/sunfusion1.png"),
+  ]);
+
+const readScannerDataUri = () =>
+  readImageDataUri([path.join(__dirname, "../pdfs/icici-scanner.png")]);
 
 const formatSlipDate = (rawDate) => {
   if (!rawDate) return "";
@@ -168,12 +173,14 @@ const renderPaymentSlipPdfBuffer = async ({ lead, payment, projectDetail, paymen
     const templatePath = path.join(__dirname, "../views/paymentSlipTemplate.ejs");
     const company = await getCompanyProfileData();
     const logoDataUri = company.logoDataUri || readLogoDataUri();
+    const scannerDataUri = readScannerDataUri();
     const slip = buildPaymentSlipViewData({ lead, payment, projectDetail, paymentIndex });
 
     const html = await ejs.renderFile(templatePath, {
       slip,
       company,
       logoDataUri,
+      scannerDataUri,
     });
 
     const browser = await getBrowser();
