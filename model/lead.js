@@ -1,9 +1,17 @@
 const mongoose = require("mongoose");
+const Counter = require("./counter");
 
 const { Schema } = mongoose;
 
 const LeadSchema = new Schema(
   {
+    leadNumber: {
+      type: Number,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
+
     fullName: {
       type: String,
     },
@@ -224,6 +232,35 @@ LeadSchema.index({
   contact: 'text', 
   kwRequirement: 'text', 
   discomName: 'text' 
+});
+
+// Auto-assign sequential permanent leadNumber (1, 2, 3...) when creating a new Lead
+LeadSchema.pre("save", async function () {
+  if (!this.isNew || (this.leadNumber !== undefined && this.leadNumber !== null)) {
+    return;
+  }
+
+  let existingCounter = await Counter.findById("leadNumber").lean();
+  if (!existingCounter) {
+    const latestLead = await this.constructor
+      .findOne({ leadNumber: { $exists: true, $ne: null } })
+      .sort({ leadNumber: -1 })
+      .select("leadNumber")
+      .lean();
+    const initialSeq = latestLead?.leadNumber || 0;
+    await Counter.updateOne(
+      { _id: "leadNumber" },
+      { $setOnInsert: { seq: initialSeq } },
+      { upsert: true }
+    );
+  }
+
+  const counter = await Counter.findOneAndUpdate(
+    { _id: "leadNumber" },
+    { $inc: { seq: 1 } },
+    { returnDocument: "after", upsert: true }
+  );
+  this.leadNumber = counter.seq;
 });
 
 const LEAD = mongoose.model("Lead", LeadSchema);

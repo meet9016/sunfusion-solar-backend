@@ -47,6 +47,11 @@ const buildLeadSearchCondition = (rawSearch) => {
     orConditions.push({ phone: digitRegex });
   }
 
+  // Also match exact permanent leadNumber when searching numeric ID (e.g. "2")
+  if (/^\d+$/.test(trimmed)) {
+    orConditions.push({ leadNumber: Number(trimmed) });
+  }
+
   return { $or: orConditions };
 };
 
