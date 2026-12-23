@@ -435,21 +435,82 @@
       white-space: nowrap;
     }
 
-    /* ================= SIGNATURE & STAMP (RIGHT ALIGNED) ================= */
+    /* ================= BANK DETAILS & SIGNATURE ================= */
     .signatory-row {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
       margin-top: 10px;
       margin-bottom: 20px;
       break-inside: avoid;
     }
 
+    .bank-details-card {
+      flex: 1.25;
+      border: 1px solid #d8c8ee;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #faf7fe;
+      break-inside: avoid;
+    }
+
+    .bank-details-header {
+      background: #502486;
+      color: #ffffff;
+      font-size: 8.2pt;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-bottom: 2px solid #d49a2a;
+    }
+
+    .bank-details-body {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bank-detail-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 8.6pt;
+      line-height: 1.38;
+      border-bottom: 1px solid #ede6f7;
+      padding-bottom: 3px;
+    }
+
+    .bank-detail-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .bank-detail-label {
+      width: 112px;
+      flex-shrink: 0;
+      font-size: 7.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #502486;
+    }
+
+    .bank-detail-value {
+      font-weight: 700;
+      color: #111827;
+      word-break: break-word;
+    }
+
     .signatory-box {
+      flex: 0.85;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       text-align: right;
-      min-width: 220px;
+      min-width: 210px;
     }
 
     .signatory-heading {
@@ -459,18 +520,11 @@
       margin-bottom: 6px;
     }
 
-    .stamp-and-line {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 12px;
-    }
-
     .signatory-for {
       font-size: 8.8pt;
       font-weight: 600;
       color: #374151;
-      margin-bottom: 22px;
+      margin-bottom: 36px;
     }
 
     .signatory-label {
@@ -479,6 +533,7 @@
       color: #502486;
       border-top: 1px solid #9ca3af;
       padding-top: 3px;
+      min-width: 150px;
     }
 
     /* ================= BOTTOM FOOTER (MATCHING REFERENCE) ================= */
@@ -738,31 +793,39 @@
       </div>
     </div>
 
-    <!-- Issued By / Authorised Signatory -->
+    <!-- Payment Details & Issued By / Authorised Signatory -->
     <div class="signatory-row">
+      <div class="bank-details-card">
+        <div class="bank-details-header">Payment Details</div>
+        <div class="bank-details-body">
+          <div class="bank-detail-row">
+            <span class="bank-detail-label">Account Name</span>
+            <span class="bank-detail-value">SunFusion</span>
+          </div>
+          <div class="bank-detail-row">
+            <span class="bank-detail-label">Bank Name</span>
+            <span class="bank-detail-value">ICICI Bank</span>
+          </div>
+          <div class="bank-detail-row">
+            <span class="bank-detail-label">Account Number</span>
+            <span class="bank-detail-value">1386 0550 1498</span>
+          </div>
+          <div class="bank-detail-row">
+            <span class="bank-detail-label">IFSC Code</span>
+            <span class="bank-detail-value">ICIC0001386</span>
+          </div>
+          <div class="bank-detail-row">
+            <span class="bank-detail-label">Mobile No.</span>
+            <span class="bank-detail-value">82008 02153</span>
+          </div>
+        </div>
+      </div>
+
       <div class="signatory-box">
         <div class="signatory-heading">Issued by, Authorised Signatory:</div>
-        <div class="stamp-and-line">
-          <div>
-            <div class="signatory-for">For, <%= company.companyName %>
-            </div>
-            <div class="signatory-label">Authorised Signatory</div>
-          </div>
-          <svg width="72" height="72" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="60" cy="60" r="54" fill="none" stroke="#502486" stroke-width="2.8" />
-            <circle cx="60" cy="60" r="33" fill="none" stroke="#502486" stroke-width="1.8" />
-            <defs>
-              <path id="topArc" d="M 19,60 A 41,41 0 1,1 101,60" />
-            </defs>
-            <text fill="#502486" font-size="8.4" font-weight="700" letter-spacing="1.1" font-family="Arial, sans-serif">
-              <textPath href="#topArc" startOffset="50%" text-anchor="middle">SUNFUSION SOLAR</textPath>
-            </text>
-            <text x="60" y="64" text-anchor="middle" fill="#502486" font-size="11.5" font-weight="700"
-              font-family="Arial, sans-serif">SURAT</text>
-            <polygon points="35,92 37,96 41,96 38,99 39,103 35,100 31,103 32,99 29,96 33,96" fill="#502486" />
-            <polygon points="85,92 87,96 91,96 88,99 89,103 85,100 81,103 82,99 79,96 83,96" fill="#502486" />
-          </svg>
+        <div class="signatory-for">For, <%= company.companyName %>
         </div>
+        <div class="signatory-label">Authorised Signatory</div>
       </div>
     </div>
 
